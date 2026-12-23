@@ -45,7 +45,8 @@ pre{white-space:pre-wrap;border:2px solid #000;padding:.6rem}
 const T={
 bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"Номерът е валиден",no:"Проверете номера: контролната цифра не съвпада"},
 de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht"},
-en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match"}};
+en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match"}
+};
 const $=id=>document.getElementById(id);
 let lang="bg",state="",worker,latin;
 try{const l=localStorage.getItem("lang");if(["bg","de","en"].includes(l))lang=l}catch{}
@@ -71,27 +72,41 @@ async function read(side,source){
   const inputs=[$("front"),$("back")];inputs.forEach(i=>i.disabled=true);
   state="reading";render();
   try{
-    worker=worker||await Tesseract.createWorker(["bul","eng"]);
     const image=await prepare(source);
     const shot=$("shot");shot.width=image.width;shot.height=image.height;shot.getContext("2d").drawImage(image,0,0);shot.hidden=false;
-    const {data}=await worker.recognize(image);
-    $("raw").textContent=data.text;
-    const found=side==="front"?parseFront(data.text):parseBack(data.text);
-    if(side==="front")for(const k of ["last","first","middle","egn","doc","address"])$(k).value="";
-    for(const [k,v] of Object.entries(found))if(v)$(k).value=v;
-    if(side==="back"){
-      // Maschinenzeile nur mit lateinischer Erkennung lesen
+
+    if(side==="front"){
+      worker=worker||await Tesseract.createWorker(["bul","eng"]);
+      const {data}=await worker.recognize(image);
+      $("raw").textContent=data.text;
+      const found=parseFront(data.text);
+      for(const k of ["last","first","middle","egn","doc","address"])$(k).value="";
+      for(const [k,v] of Object.entries(found))if(v&&$(k))$(k).value=v;
+    }else{
+      // Rückseite: Zuerst Text (z.B. Adresse) lesen
+      worker=worker||await Tesseract.createWorker(["bul","eng"]);
+      const {data}=await worker.recognize(image);
+      $("raw").textContent=data.text;
+      const backFound=parseBack(data.text);
+      for(const [k,v] of Object.entries(backFound))if(v&&$(k))$(k).value=v;
+
+      // MRZ-Optimierung (Option C): Otsu-Binarisierung auf untersten 45% + Tesseract OCR-B (PSM 6)
       if(!latin){
         latin=await Tesseract.createWorker("eng");
-        await latin.setParameters({tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<"});
+        await latin.setParameters({
+          tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<",
+          tessedit_pageseg_mode:"6"
+        });
       }
-      // Die Maschinenzeile steht unten: nur diesen Teil lesen
-      const low=document.createElement("canvas");
-      low.width=image.width;low.height=Math.round(image.height*.55);
-      low.getContext("2d").drawImage(image,0,image.height-low.height,low.width,low.height,0,0,low.width,low.height);
-      const mrz=(await latin.recognize(low)).data.text;
-      $("raw").textContent+="\n---\n"+mrz;
-      for(const [k,v] of Object.entries(parseMRZ(mrz)))if(!$(k).value)$(k).value=v;
+      const mrzCrop=prepareMRZCrop(image);
+      const mrzRes=await latin.recognize(mrzCrop);
+      const mrzText=mrzRes.data.text;
+      $("raw").textContent+="\n---\n[MRZ - Otsu Crop]:\n"+mrzText;
+
+      const mrzFound=parseMRZ(mrzText);
+      for(const [k,v] of Object.entries(mrzFound)){
+        if(v&&$(k))$(k).value=v;
+      }
     }
     state="done";
   }catch(e){console.error(e);state="fail";}
