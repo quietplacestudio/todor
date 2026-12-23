@@ -101,6 +101,19 @@ function pairNames(text){
     if(!found.includes(c)&&lat.some(l=>similar(translit(c),l)))found.push(c);
   return found.length<2||found.length>3?{}:{last:found[0],first:found[1],middle:found[2]||""};
 }
+// Vatersname ohne Paarung: unter "Презиме" suchen, sonst an der Endung erkennen
+function findMiddle(text,last,first){
+  if(!last||!first)return "";
+  const other=w=>![last,first].some(n=>similar(translit(w),translit(n)));
+  const lines=text.split("\n"),i=lines.findIndex(l=>/Презиме|Father/i.test(l));
+  if(i>=0){
+    const below=lines.slice(i+1,i+4).join(" ");
+    const hit=words(below,CYR).find(other)||words(below,LAT).find(other);
+    if(hit)return hit;
+  }
+  return words(text,CYR).filter(w=>/(ОВ|ЕВ|ОВА|ЕВА|СКИ|СКА)$/.test(w)&&other(w)).pop()
+    ||words(text,LAT).filter(w=>/(OV|EV|OVA|EVA|SKI|SKA)$/.test(w)&&other(w)).pop()||"";
+}
 // Maschinenzeile bestimmt das Feld, die Vorderseite liefert die kyrillische Schreibweise
 function matchNames(frontText,mrz){
   const cyr=words(frontText,CYR),out={};
@@ -109,6 +122,7 @@ function matchNames(frontText,mrz){
     const parts=mrz[k].split(" ").map(p=>cyr.find(c=>similar(translit(c),p))||p);
     out[k]=parts.join(" ");
   }
+  if(!out.middle){const m=findMiddle(frontText,mrz.last,mrz.first);if(m)out.middle=m;}
   return out;
 }
 function parseFront(text){
@@ -125,7 +139,7 @@ function parseFront(text){
     }
     return "";
   };
-  return {
+  const out={
     last:after(/Фамилия|Surname/i),
     first:after(/(^|\s)Име|\bName\b/),
     middle:after(/Презиме|Father/i),
@@ -134,21 +148,34 @@ function parseFront(text){
     ...parseNames(lines),
     ...pairNames(text)
   };
+  out.middle=out.middle||findMiddle(text,out.last,out.first);
+  return out;
 }
 function parseBack(text){
-  const lines=text.split("\n").map(l=>l.trim()).filter(Boolean);
-  // zuerst an "обл./общ." erkennen, sonst an der Beschriftung
-  let i=lines.findIndex(l=>/(^|[^А-Яа-я])(обл|общ|о6л|о6щ)(?![А-Яа-я])/i.test(l));
+  // lateinisches "c." ist fast immer das kyrillische "с."
+  const lines=text.split("\n").map(l=>l.trim().replace(/(^|\s)[cC]\./g,"$1с.")).filter(Boolean);
+  const clean=l=>l.replace(/[^А-Яа-я0-9.,"№\- ]/g," ").split(/\s+/).filter(w=>/[А-Яа-я]{2,}|\d|^№$|^[сСжк]\.$/.test(w)).join(" ");
+  const has=(l,list)=>new RegExp(`(^|[^А-Яа-я])(${list})(?![А-Яа-я])`,"i").test(l);
+  const out=[];
+  let i=lines.findIndex(l=>has(l,"обл|общ|о6л|о6щ"));
   if(i<0){
     const label=lines.findIndex(l=>/адрес|Residence/i.test(l));
     if(label<0)return {address:""};
     i=label+1;
+  }else if(!has(lines[i],"обл|о6л")&&i>0){
+    // Oblast-Zeile darueber, deren "обл." falsch gelesen wurde
+    const name=(lines[i-1].match(/(?<![А-Яа-я])[А-Я]{3,}(?![А-Яа-я])/g)||[]).filter(w=>!/^(ПОСТОЯНЕН|АДРЕС)$/.test(w));
+    if(name.length)out.push("обл. "+name.join(" "));
   }
-  const out=[];
-  for(const l of lines.slice(i,i+3)){
+  let village=false;
+  for(const l of lines.slice(i,i+5)){
     if(/<<|[A-Z0-9]{12,}/.test(l))break; // Beginn der Maschinenzeile
-    const w=l.replace(/[^А-Яа-я0-9.,"№\- ]/g," ").split(/\s+/).filter(w=>/[А-Яа-я]{2,}|\d|^№$|^[сСжк]\.$/.test(w));
-    if(w.length)out.push(w.join(" "));
+    if(/Цвят|Ръст|Височина|Издаден|МВР|Authority|Height|eyes/i.test(l))break;
+    // nach dem Ort gehoert nur noch die Strasse zur Adresse
+    if(village&&!has(l,"ул|бул|ж\\.?к|кв|пл"))break;
+    const c=clean(l);
+    if(c)out.push(c);
+    village=village||has(l,"гр|с(?=\\.)");
   }
   return {address:out.join(", ")};
 }
@@ -158,4 +185,4 @@ function anonymize(text){
   return text.replace(/[A-Za-zА-Яа-я]+|\d/g,w=>/^\d$/.test(w)?"9":keep.test(w)?w:
     w.replace(/[A-Z]/g,"A").replace(/[a-z]/g,"a").replace(/[А-Я]/g,"Я").replace(/[а-я]/g,"я"));
 }
-if(typeof module!=="undefined")module.exports={validEGN,validLNC,checkDigit,parseMRZ,parseFront,parseBack,pairNames,matchNames,anonymize};
+if(typeof module!=="undefined")module.exports={validEGN,validLNC,checkDigit,parseMRZ,parseFront,parseBack,pairNames,matchNames,findMiddle,anonymize};
