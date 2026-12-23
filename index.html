@@ -72,8 +72,15 @@ async function read(input){
     for(const [k,v] of Object.entries(found))if(v)$(k).value=v;
     if(input.id==="back"){
       // Maschinenzeile nur mit lateinischer Erkennung lesen
-      latin=latin||await Tesseract.createWorker("eng");
-      const mrz=(await latin.recognize(image)).data.text;
+      if(!latin){
+        latin=await Tesseract.createWorker("eng");
+        await latin.setParameters({tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<"});
+      }
+      // Die Maschinenzeile steht unten: nur diesen Teil lesen
+      const low=document.createElement("canvas");
+      low.width=image.width;low.height=Math.round(image.height*.55);
+      low.getContext("2d").drawImage(image,0,image.height-low.height,low.width,low.height,0,0,low.width,low.height);
+      const mrz=(await latin.recognize(low)).data.text;
       $("raw").textContent+="\n---\n"+mrz;
       for(const [k,v] of Object.entries(parseMRZ(mrz)))if(!$(k).value)$(k).value=v;
     }

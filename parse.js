@@ -20,6 +20,19 @@ function parseMRZ(text){
   }
   return {};
 }
+// Karten mit EINEM Namensfeld ("Names"): Nachname, Vorname, Vatersname; kyrillisch bevorzugt
+function parseNames(lines){
+  const i=lines.findIndex(l=>/\bNames\b/i.test(l));
+  if(i<0)return {};
+  const cyr=[],lat=[];
+  for(const l of lines.slice(i+1,i+5)){
+    if(/permit|разрешени|personal|sex|national/i.test(l))break;
+    cyr.push(...(l.match(/(?<![А-Яа-яA-Za-z])[А-Я]{3,}(?![А-Яа-яA-Za-z])/g)||[]));
+    lat.push(...(l.match(/(?<![А-Яа-яA-Za-z])[A-Z]{3,}(?![А-Яа-яA-Za-z])/g)||[]));
+  }
+  const n=cyr.length>=lat.length?cyr:lat;
+  return n.length<2?{}:{last:n[0],first:n[1],middle:n.slice(2).join(" ")};
+}
 function parseFront(text){
   const lines=text.split("\n").map(l=>l.trim()).filter(Boolean);
   const nums=text.match(/(?<!\d)\d{9,10}(?!\d)/g)||[];
@@ -39,12 +52,20 @@ function parseFront(text){
     first:after(/(^|\s)Име|\bName\b/),
     middle:after(/Презиме|Father/i),
     egn:tens.find(n=>validEGN(n)||validLNC(n))||tens[0]||"",
-    doc:nums.find(n=>n.length===9)||""
+    doc:nums.find(n=>n.length===9)||"",
+    ...parseNames(lines)
   };
 }
 function parseBack(text){
   const lines=text.split("\n").map(l=>l.trim()).filter(Boolean);
   const i=lines.findIndex(l=>/адрес|Residence/i.test(l));
-  return {address:i<0?"":lines.slice(i+1,i+3).join(", ")};
+  if(i<0)return {address:""};
+  const out=[];
+  for(const l of lines.slice(i+1,i+4)){
+    if(/<|[A-Z0-9]{12,}/.test(l))break; // Beginn der Maschinenzeile
+    const words=l.replace(/[^А-Яа-я0-9.,"№\- ]/g," ").split(/\s+/).filter(w=>/[А-Яа-я]{2,}|\d|^№$/.test(w));
+    if(words.length)out.push(words.join(" "));
+  }
+  return {address:out.join(", ")};
 }
 if(typeof module!=="undefined")module.exports={validEGN,validLNC,parseMRZ,parseFront,parseBack};
