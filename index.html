@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="bg">
+<html lang="bg" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ausweis-Test</title>
 <style>
@@ -33,11 +34,12 @@ pre{white-space:pre-wrap;border:2px solid #000;padding:.6rem}
 <script src="parse.js"></script>
 <script>
 const T={
-bg:{title:"Тест: лична карта",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН",doc:"№ на документа",address:"Адрес",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"ЕГН е валидно",no:"Проверете ЕГН: контролната цифра не съвпада"},
-de:{title:"Test: Personalausweis",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"EGN ist gültig",no:"EGN prüfen: Die Prüfziffer passt nicht"},
-en:{title:"Test: ID card",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN (personal number)",doc:"Document number",address:"Address",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"EGN is valid",no:"Check EGN: the check digit does not match"}};
+bg:{title:"Тест: лична карта",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"Номерът е валиден",no:"Проверете номера: контролната цифра не съвпада"},
+de:{title:"Test: Personalausweis",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht"},
+en:{title:"Test: ID card",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match"}};
 const $=id=>document.getElementById(id);
-let lang="bg",state="",worker;
+let lang="bg",state="",worker,latin;
+try{const l=localStorage.getItem("lang");if(["bg","de","en"].includes(l))lang=l}catch{}
 for(const k of ["last","first","middle","egn","doc","address"])
   $("fields").insertAdjacentHTML("beforeend",`<label class="f" for="${k}" data-t="${k}"></label><input id="${k}" autocomplete="off">`);
 function render(){
@@ -45,7 +47,7 @@ function render(){
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[lang][e.dataset.t]);
   document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
   $("status").textContent=state?T[lang][state]:"";
-  const v=$("egn").value,ok=validEGN(v);
+  const v=$("egn").value,ok=validEGN(v)||validLNC(v);
   $("egnMsg").textContent=v?T[lang][ok?"ok":"no"]:"";
   $("egnMsg").className=ok?"good":"bad";
 }
@@ -62,11 +64,19 @@ async function read(input){
   state="reading";render();
   try{
     worker=worker||await Tesseract.createWorker(["bul","eng"]);
-    const {data}=await worker.recognize(await prepare(file));
+    const image=await prepare(file);
+    const {data}=await worker.recognize(image);
     $("raw").textContent=data.text;
     const found=input.id==="front"?parseFront(data.text):parseBack(data.text);
     if(input.id==="front")for(const k of ["last","first","middle","egn","doc","address"])$(k).value="";
     for(const [k,v] of Object.entries(found))if(v)$(k).value=v;
+    if(input.id==="back"){
+      // Maschinenzeile nur mit lateinischer Erkennung lesen
+      latin=latin||await Tesseract.createWorker("eng");
+      const mrz=(await latin.recognize(image)).data.text;
+      $("raw").textContent+="\n---\n"+mrz;
+      for(const [k,v] of Object.entries(parseMRZ(mrz)))if(!$(k).value)$(k).value=v;
+    }
     state="done";
   }catch(e){console.error(e);state="fail";}
   inputs.forEach(i=>i.disabled=false);input.value="";render();
@@ -74,7 +84,7 @@ async function read(input){
 $("front").onchange=e=>read(e.target);
 $("back").onchange=e=>read(e.target);
 $("egn").oninput=render;
-document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;render()});
+document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem("lang",lang)}catch{};render()});
 render();
 </script>
 </body>

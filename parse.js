@@ -4,6 +4,22 @@ function validEGN(s){
   const w=[2,4,8,5,10,9,7,3,6];
   return w.reduce((a,x,i)=>a+x*s[i],0)%11%10===Number(s[9]);
 }
+// LNCh: Personenkennzahl fuer Auslaender, andere Pruefziffer als EGN
+function validLNC(s){
+  if(!/^\d{10}$/.test(s))return false;
+  const w=[21,19,17,13,11,9,7,3,1];
+  return w.reduce((a,x,i)=>a+x*s[i],0)%10===Number(s[9]);
+}
+// Namenszeile der Maschinenzeile: NACHNAME<<VORNAME<WEITERER<<<
+function parseMRZ(text){
+  for(const line of text.split("\n")){
+    const m=line.replace(/\s/g,"").replace(/«/g,"<<").match(/^([A-Z]+(?:<[A-Z]+)*)<<([A-Z]+(?:<[A-Z]+)*)<{2,}/);
+    if(!m||/^(ID|IR)/.test(line))continue;
+    const [first,...rest]=m[2].split("<");
+    return {last:m[1].replace(/</g," "),first,middle:rest.join(" ")};
+  }
+  return {};
+}
 function parseFront(text){
   const lines=text.split("\n").map(l=>l.trim()).filter(Boolean);
   const nums=text.match(/(?<!\d)\d{9,10}(?!\d)/g)||[];
@@ -22,7 +38,7 @@ function parseFront(text){
     last:after(/Фамилия|Surname/i),
     first:after(/(^|\s)Име|\bName\b/),
     middle:after(/Презиме|Father/i),
-    egn:tens.find(validEGN)||tens[0]||"",
+    egn:tens.find(n=>validEGN(n)||validLNC(n))||tens[0]||"",
     doc:nums.find(n=>n.length===9)||""
   };
 }
@@ -31,4 +47,4 @@ function parseBack(text){
   const i=lines.findIndex(l=>/адрес|Residence/i.test(l));
   return {address:i<0?"":lines.slice(i+1,i+3).join(", ")};
 }
-if(typeof module!=="undefined")module.exports={validEGN,parseFront,parseBack};
+if(typeof module!=="undefined")module.exports={validEGN,validLNC,parseMRZ,parseFront,parseBack};
