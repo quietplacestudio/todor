@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ausweis-Test</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:42rem;padding:1rem;font:1.35rem/1.4 system-ui,sans-serif;background:#fff;color:#000}
+h1{font-size:1.7em}
+button,.photo,input,textarea{font:inherit;width:100%;border:3px solid #000;border-radius:.4rem;padding:.7rem;background:#fff;color:#000}
+.photo{display:block;text-align:center;background:#06367a;color:#fff;font-weight:700;margin:.8rem 0;cursor:pointer;padding:1.4rem}
+.photo input{position:absolute;opacity:0;width:1px;height:1px}
+.photo:focus-within,button:focus-visible,input:focus{outline:5px solid #e69500}
+.langs{display:flex;gap:.5rem}
+[aria-pressed=true]{background:#000;color:#fff}
+label.f{display:block;margin-top:1rem;font-weight:700}
+.bad{color:#a40000;font-weight:700}.good{color:#075e1c;font-weight:700}
+pre{white-space:pre-wrap;border:2px solid #000;padding:.6rem}
+</style>
+</head>
+<body>
+<div class="langs"><button data-l="bg">Български</button><button data-l="de">Deutsch</button><button data-l="en">English</button></div>
+<h1 data-t="title"></h1>
+<label class="photo"><span data-t="front"></span><input type="file" accept="image/*" capture="environment" id="front"></label>
+<label class="photo"><span data-t="back"></span><input type="file" accept="image/*" capture="environment" id="back"></label>
+<p id="status" role="status"></p>
+<div id="fields"></div>
+<p id="egnMsg"></p>
+<details><summary data-t="raw"></summary><pre id="raw"></pre></details>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="parse.js"></script>
+<script>
+const T={
+bg:{title:"Тест: лична карта",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН",doc:"№ на документа",address:"Адрес",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"ЕГН е валидно",no:"Проверете ЕГН: контролната цифра не съвпада"},
+de:{title:"Test: Personalausweis",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"EGN ist gültig",no:"EGN prüfen: Die Prüfziffer passt nicht"},
+en:{title:"Test: ID card",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN (personal number)",doc:"Document number",address:"Address",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"EGN is valid",no:"Check EGN: the check digit does not match"}};
+const $=id=>document.getElementById(id);
+let lang="bg",state="",worker;
+for(const k of ["last","first","middle","egn","doc","address"])
+  $("fields").insertAdjacentHTML("beforeend",`<label class="f" for="${k}" data-t="${k}"></label><input id="${k}" autocomplete="off">`);
+function render(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[lang][e.dataset.t]);
+  document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
+  $("status").textContent=state?T[lang][state]:"";
+  const v=$("egn").value,ok=validEGN(v);
+  $("egnMsg").textContent=v?T[lang][ok?"ok":"no"]:"";
+  $("egnMsg").className=ok?"good":"bad";
+}
+async function prepare(file){
+  const img=await createImageBitmap(file,{imageOrientation:"from-image"});
+  const s=Math.min(1,2000/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;
+  const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.3)";x.drawImage(img,0,0,c.width,c.height);
+  return c;
+}
+async function read(input){
+  const file=input.files[0];if(!file)return;
+  const inputs=[$("front"),$("back")];inputs.forEach(i=>i.disabled=true);
+  state="reading";render();
+  try{
+    worker=worker||await Tesseract.createWorker(["bul","eng"]);
+    const {data}=await worker.recognize(await prepare(file));
+    $("raw").textContent=data.text;
+    const found=input.id==="front"?parseFront(data.text):parseBack(data.text);
+    if(input.id==="front")for(const k of ["last","first","middle","egn","doc","address"])$(k).value="";
+    for(const [k,v] of Object.entries(found))if(v)$(k).value=v;
+    state="done";
+  }catch(e){console.error(e);state="fail";}
+  inputs.forEach(i=>i.disabled=false);input.value="";render();
+}
+$("front").onchange=e=>read(e.target);
+$("back").onchange=e=>read(e.target);
+$("egn").oninput=render;
+document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;render()});
+render();
+</script>
+</body>
+</html>
