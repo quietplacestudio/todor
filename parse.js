@@ -73,6 +73,44 @@ function parseNames(lines){
   const n=cyr.length>=lat.length?cyr:lat;
   return n.length<2?{}:{last:n[0],first:n[1],middle:n.slice(2).join(" ")};
 }
+// Namen stehen auf der Karte kyrillisch UND lateinisch: ueber die amtliche Umschrift paaren
+const TR={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sht",ъ:"a",ь:"y",ю:"yu",я:"ya"};
+const STOP=/^(РЕПУБЛИКА|БЪЛГАРИЯ|ЛИЧНА|КАРТА|REPUBLIC|BULGARIA|IDENTITY|CARD|BGR)$/;
+function translit(w){
+  return w.toLowerCase().replace(/ия(?=$|-)/g,"ia").replace(/[а-я]/g,c=>TR[c]||c).toUpperCase();
+}
+function distance(a,b){
+  let row=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){
+    const next=[i];
+    for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));
+    row=next;
+  }
+  return row[b.length];
+}
+const similar=(a,b)=>distance(a,b)<=Math.floor(Math.max(a.length,b.length)/5);
+function words(text,re){
+  return (text.match(re)||[]).filter(w=>!STOP.test(w));
+}
+const CYR=/(?<![А-Яа-яA-Za-z])[А-Я]{3,}(?:-[А-Я]{3,})?(?![А-Яа-яA-Za-z])/g;
+const LAT=/(?<![А-Яа-яA-Za-z])[A-Z]{3,}(?:-[A-Z]{3,})?(?![А-Яа-яA-Za-z])/g;
+// nur Woerter, die sich gegenseitig bestaetigen, in Lesereihenfolge
+function pairNames(text){
+  const lat=words(text,LAT),found=[];
+  for(const c of words(text,CYR))
+    if(!found.includes(c)&&lat.some(l=>similar(translit(c),l)))found.push(c);
+  return found.length<2||found.length>3?{}:{last:found[0],first:found[1],middle:found[2]||""};
+}
+// Maschinenzeile bestimmt das Feld, die Vorderseite liefert die kyrillische Schreibweise
+function matchNames(frontText,mrz){
+  const cyr=words(frontText,CYR),out={};
+  for(const k of ["last","first","middle"]){
+    if(!mrz[k])continue;
+    const parts=mrz[k].split(" ").map(p=>cyr.find(c=>similar(translit(c),p))||p);
+    out[k]=parts.join(" ");
+  }
+  return out;
+}
 function parseFront(text){
   const lines=text.split("\n").map(l=>l.trim()).filter(Boolean);
   const nums=text.match(/(?<!\d)\d{9,10}(?!\d)/g)||[];
@@ -93,19 +131,31 @@ function parseFront(text){
     middle:after(/Презиме|Father/i),
     egn:tens.find(n=>validEGN(n)||validLNC(n))||tens[0]||"",
     doc:nums.find(n=>n.length===9)||"",
-    ...parseNames(lines)
+    ...parseNames(lines),
+    ...pairNames(text)
   };
 }
 function parseBack(text){
   const lines=text.split("\n").map(l=>l.trim()).filter(Boolean);
-  const i=lines.findIndex(l=>/адрес|Residence/i.test(l));
-  if(i<0)return {address:""};
+  // zuerst an "обл./общ." erkennen, sonst an der Beschriftung
+  let i=lines.findIndex(l=>/(^|[^А-Яа-я])(обл|общ|о6л|о6щ)(?![А-Яа-я])/i.test(l));
+  if(i<0){
+    const label=lines.findIndex(l=>/адрес|Residence/i.test(l));
+    if(label<0)return {address:""};
+    i=label+1;
+  }
   const out=[];
-  for(const l of lines.slice(i+1,i+4)){
-    if(/<|[A-Z0-9]{12,}/.test(l))break; // Beginn der Maschinenzeile
-    const words=l.replace(/[^А-Яа-я0-9.,"№\- ]/g," ").split(/\s+/).filter(w=>/[А-Яа-я]{2,}|\d|^№$/.test(w));
-    if(words.length)out.push(words.join(" "));
+  for(const l of lines.slice(i,i+3)){
+    if(/<<|[A-Z0-9]{12,}/.test(l))break; // Beginn der Maschinenzeile
+    const w=l.replace(/[^А-Яа-я0-9.,"№\- ]/g," ").split(/\s+/).filter(w=>/[А-Яа-я]{2,}|\d|^№$|^[сСжк]\.$/.test(w));
+    if(w.length)out.push(w.join(" "));
   }
   return {address:out.join(", ")};
 }
-if(typeof module!=="undefined")module.exports={validEGN,validLNC,checkDigit,parseMRZ,parseFront,parseBack};
+// Struktur behalten, Inhalt unkenntlich machen (zum Weitergeben bei Fehlern)
+function anonymize(text){
+  const keep=/^(Фамилия|Surname|Име|Name|Names|Презиме|Father|адрес|Address|Residence|обл|общ|гр|ул|бул|IDBGR)$/i;
+  return text.replace(/[A-Za-zА-Яа-я]+|\d/g,w=>/^\d$/.test(w)?"9":keep.test(w)?w:
+    w.replace(/[A-Z]/g,"A").replace(/[a-z]/g,"a").replace(/[А-Я]/g,"Я").replace(/[а-я]/g,"я"));
+}
+if(typeof module!=="undefined")module.exports={validEGN,validLNC,checkDigit,parseMRZ,parseFront,parseBack,pairNames,matchNames,anonymize};
