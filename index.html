@@ -23,7 +23,7 @@ pre{white-space:pre-wrap;border:2px solid #000;padding:.6rem}
 #cam{position:fixed;inset:0;background:#000;overflow:auto;padding:.6rem;z-index:2}
 #view{position:relative}#view video{display:block;width:100%}
 #frame{position:absolute;left:3%;width:94%;top:50%;transform:translateY(-50%);aspect-ratio:1.585;border:4px solid #ffd400;border-radius:4%}
-#cam button{margin-top:.6rem;font-weight:700}
+.bar{display:flex;gap:.5rem;margin-bottom:.6rem}#cam button{font-weight:700;padding:1rem}
 #shot{width:100%;border:2px solid #000}
 </style>
 </head>
@@ -33,9 +33,10 @@ pre{white-space:pre-wrap;border:2px solid #000;padding:.6rem}
 <label class="photo"><span data-t="front"></span><input type="file" accept="image/*" capture="environment" id="front"></label>
 <label class="photo"><span data-t="back"></span><input type="file" accept="image/*" capture="environment" id="back"></label>
 <p id="status" role="status"></p>
+<p id="quality"></p>
 <canvas id="shot" hidden></canvas>
-<div id="cam" hidden><div id="view"><video id="video" playsinline muted></video><div id="frame"></div></div>
-<button id="snap" data-t="snap"></button><button id="close" data-t="close"></button></div>
+<div id="cam" hidden><div class="bar"><button id="snap" data-t="snap"></button><button id="close" data-t="close"></button></div>
+<div id="view"><video id="video" playsinline muted></video><div id="frame"></div></div></div>
 <div id="fields"></div>
 <p id="egnMsg"></p>
 <details><summary data-t="raw"></summary><pre id="raw"></pre></details>
@@ -43,14 +44,13 @@ pre{white-space:pre-wrap;border:2px solid #000;padding:.6rem}
 <script src="parse.js"></script>
 <script>
 const T={
-bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"Номерът е валиден",no:"Проверете номера: контролната цифра не съвпада"},
-de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht"},
-en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match"}
-};
+bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",birth:"Дата на раждане",expiry:"Валидна до",nationality:"Гражданство",sharp:"Острота",blurry:"Снимката изглежда размазана, снимайте отново",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"Номерът е валиден",no:"Проверете номера: контролната цифра не съвпада"},
+de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht"},
+en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match"}};
 const $=id=>document.getElementById(id);
-let lang="bg",state="",worker,latin;
+let lang="bg",state="",worker,latin,quality;
 try{const l=localStorage.getItem("lang");if(["bg","de","en"].includes(l))lang=l}catch{}
-for(const k of ["last","first","middle","egn","doc","address"])
+for(const k of ["last","first","middle","egn","doc","birth","expiry","nationality","address"])
   $("fields").insertAdjacentHTML("beforeend",`<label class="f" for="${k}" data-t="${k}"></label><input id="${k}" autocomplete="off">`);
 function render(){
   document.documentElement.lang=lang;
@@ -60,6 +60,22 @@ function render(){
   const v=$("egn").value,ok=validEGN(v)||validLNC(v);
   $("egnMsg").textContent=v?T[lang][ok?"ok":"no"]:"";
   $("egnMsg").className=ok?"good":"bad";
+  const q=quality,low=q&&q.sharp<SHARP_MIN;
+  $("quality").textContent=q?`${q.w}×${q.h} px · ${T[lang].sharp}: ${q.sharp}${low?" · "+T[lang].blurry:""}`:"";
+  $("quality").className=low?"bad":"";
+}
+// Schaerfe = Streuung der Kantenstaerke (Laplace). Schwelle ist geschaetzt, am Handy anpassen.
+const SHARP_MIN=100;
+function sharpness(src){
+  const w=1000,h=Math.round(w*src.height/src.width),c=document.createElement("canvas");c.width=w;c.height=h;
+  const x=c.getContext("2d");x.drawImage(src,0,0,w,h);
+  const p=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);
+  for(let i=0;i<g.length;i++)g[i]=.299*p[4*i]+.587*p[4*i+1]+.114*p[4*i+2];
+  let sum=0,sq=0,n=0;
+  for(let y=1;y<h-1;y++)for(let i=y*w+1;i<y*w+w-1;i++){
+    const v=g[i-1]+g[i+1]+g[i-w]+g[i+w]-4*g[i];sum+=v;sq+=v*v;n++;
+  }
+  return Math.round(sq/n-(sum/n)**2);
 }
 async function prepare(file){
   const img=await createImageBitmap(file,{imageOrientation:"from-image"});
@@ -68,45 +84,34 @@ async function prepare(file){
   const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.3)";x.drawImage(img,0,0,c.width,c.height);
   return c;
 }
-async function read(side,source){
+async function read(side,source,camera){
   const inputs=[$("front"),$("back")];inputs.forEach(i=>i.disabled=true);
   state="reading";render();
   try{
+    worker=worker||await Tesseract.createWorker(["bul","eng"]);
     const image=await prepare(source);
+    quality={w:camera?.w||image.width,h:camera?.h||image.height,sharp:sharpness(image)};render();
     const shot=$("shot");shot.width=image.width;shot.height=image.height;shot.getContext("2d").drawImage(image,0,0);shot.hidden=false;
-
-    if(side==="front"){
-      worker=worker||await Tesseract.createWorker(["bul","eng"]);
-      const {data}=await worker.recognize(image);
-      $("raw").textContent=data.text;
-      const found=parseFront(data.text);
-      for(const k of ["last","first","middle","egn","doc","address"])$(k).value="";
-      for(const [k,v] of Object.entries(found))if(v&&$(k))$(k).value=v;
-    }else{
-      // Rückseite: Zuerst Text (z.B. Adresse) lesen
-      worker=worker||await Tesseract.createWorker(["bul","eng"]);
-      const {data}=await worker.recognize(image);
-      $("raw").textContent=data.text;
-      const backFound=parseBack(data.text);
-      for(const [k,v] of Object.entries(backFound))if(v&&$(k))$(k).value=v;
-
-      // MRZ-Optimierung (Option C): Otsu-Binarisierung auf untersten 45% + Tesseract OCR-B (PSM 6)
+    const {data}=await worker.recognize(image);
+    $("raw").textContent=data.text;
+    const found=side==="front"?parseFront(data.text):parseBack(data.text);
+    if(side==="front")for(const k of ["last","first","middle","egn","doc","birth","expiry","nationality","address"])$(k).value="";
+    for(const [k,v] of Object.entries(found))if(v)$(k).value=v;
+    if(side==="back"){
+      // Maschinenzeile nur mit lateinischer Erkennung lesen
       if(!latin){
         latin=await Tesseract.createWorker("eng");
-        await latin.setParameters({
-          tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<",
-          tessedit_pageseg_mode:"6"
-        });
+        await latin.setParameters({tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<",tessedit_pageseg_mode:"6"});
       }
-      const mrzCrop=prepareMRZCrop(image);
-      const mrzRes=await latin.recognize(mrzCrop);
-      const mrzText=mrzRes.data.text;
-      $("raw").textContent+="\n---\n[MRZ - Otsu Crop]:\n"+mrzText;
-
-      const mrzFound=parseMRZ(mrzText);
-      for(const [k,v] of Object.entries(mrzFound)){
-        if(v&&$(k))$(k).value=v;
-      }
+      // Die Maschinenzeile steht unten: nur diesen Teil lesen
+      const low=document.createElement("canvas");
+      low.width=image.width;low.height=Math.round(image.height*.55);
+      low.getContext("2d").drawImage(image,0,image.height-low.height,low.width,low.height,0,0,low.width,low.height);
+      const mrz=(await latin.recognize(low)).data.text;
+      $("raw").textContent+="\n---\n"+mrz;
+      // Nummern mit bestandener Pruefziffer ersetzen Gelesenes, Namen fuellen nur leere Felder
+      for(const [k,v] of Object.entries(parseMRZ(mrz)))
+        if(v&&(!$(k).value||["doc","birth","expiry"].includes(k)||(k==="egn"&&!validEGN($(k).value)&&!validLNC($(k).value))))$(k).value=v;
     }
     state="done";
   }catch(e){console.error(e);state="fail";}
@@ -135,7 +140,7 @@ $("snap").onclick=()=>{
   const w=v.videoWidth*.94,h=Math.min(w/1.585,v.videoHeight);
   const c=document.createElement("canvas");c.width=2000;c.height=Math.round(2000*h/w);
   c.getContext("2d").drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,0,0,c.width,c.height);
-  closeCam();read(side,c);
+  closeCam();read(side,c,{w:v.videoWidth,h:v.videoHeight});
 };
 $("egn").oninput=render;
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem("lang",lang)}catch{};render()});
