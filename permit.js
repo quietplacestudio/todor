@@ -24,10 +24,15 @@ function parsePermit(text){
   return out;
 }
 function parseAnnex(text){
-  const row=/(?:^|\s)([BCВС])\s+(.+?)\s+(\d{1,2}(?:[.,]\d+)?\s*[XxХх]\s*\d{2}|22\s*L[RrК]|\.?357\s*\S*|\.?44\s*\S*|30-06|6[.,]35|7[.,]65|12|16|20)\s+([A-ZА-Я0-9-]{4,})/;
-  return text.split("\n").map(l=>l.replace(/[|\[\]]/g," ").match(row)).filter(Boolean).map(m=>{
-    const kind=m[1].replace("В","B").replace("С","C");
-    return {short:kind==="B",make:m[2].replace(/\s*\/\s*$/,"").trim(),caliber:m[3],serial:m[4]};
+  // Art (B/C) und Seriennummer duerfen fehlen, eines von beiden muss da sein
+  const row=/^\W*(?:\d{1,2}\s+){0,2}(?:([BCВС€(])\s+)?(.+?)\s+(\d{1,2}(?:[.,]\d+)?\s*[XxХх]\s*\d{2}|22\s*L[RrК]|\.?(?:357|44)(?:\s*(?:MAG\S*|REM\S*))?|\.?(?:223|243|270|300|308)(?:\s*(?:WIN|REM|WSM|MAG)\S*)?|30-06|6[.,]35|7[.,]65|12|16|20)(?=\s|$)(?:\s+([A-ZА-Я0-9-]{4,}))?/;
+  return text.split("\n").map(l=>l.replace(/[|\[\]_]/g," ").trim().match(row)).filter(m=>m&&(m[1]||m[4])).map(m=>{
+    const kind=(m[1]||"").replace("В","B");
+    // ohne erkannte Art: nach Kaliber schaetzen
+    // Flinten- und Buechsenkaliber sind nie Pistole/Revolver, auch nicht bei B
+    const longGun=/^\.?(12|16|20|223|243|270|300|308|30-06)(?!\d)/.test(m[3]);
+    const short=longGun?false:kind?kind==="B":/^(9\s*[XxХх]|\.?357|\.?44|7[.,]62\s*[XxХх]\s*25|6[.,]35|7[.,]65)/.test(m[3]);
+    return {short,make:m[2].replace(/\s*\/\s*$/,"").trim(),caliber:m[3],serial:m[4]||""};
   });
 }
 function drawWeapons(){
