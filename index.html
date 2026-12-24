@@ -200,7 +200,8 @@ summary:hover{background:#f8fafc;border-color:#94a3b8}
 const T={
 bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",birth:"Дата на раждане",expiry:"Валидна до",nationality:"Гражданство",sharp:"Острота",reset:"Ново лице (изчисти всичко)",diag:"Диагноза без лични данни",lock:"Заключи полето",blurry:"Снимката изглежда размазана, снимайте отново",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"Номерът е валиден",no:"Проверете номера: контролната цифра не съвпада",uiSize:"Размер:",uiLang:"Език:",uiSettings:"Настройки"},
 de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",reset:"Neue Person (alles leeren)",diag:"Diagnose ohne Personendaten",lock:"Feld sperren",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht",uiSize:"Größe:",uiLang:"Sprache:",uiSettings:"Einstellungen"},
-en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match",uiSize:"Size:",uiLang:"Language:",uiSettings:"Settings"}};
+en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match",uiSize:"Size:",uiLang:"Language:",uiSettings:"Settings"}
+};
 const $=id=>document.getElementById(id);
 let lang="bg",state="",annexWorker,worker,latin,bul,quality,frontText="";
 const FIELDS=["last","first","middle","egn","doc","birth","expiry","nationality","address","permit","permitBy","permitValid","idIssued","idIssuer","permitDate"],locked=new Set();
@@ -218,7 +219,6 @@ function setUiSize(s){
   if(typeof render==="function")render();
 }
 document.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>setUiSize(b.dataset.size));
-setUiSize(currentSize);
 
 /* Flags & Language Toggle */
 const FLAGS={
@@ -264,6 +264,50 @@ function render(){
   $("quality").className=low?"bad":"";
   if(typeof updateDirtyState==="function")updateDirtyState();
 }
+
+/* Dirty State (Unsaved Changes) Tracking */
+let savedStateStr="";
+let isDirty=false;
+
+function getCustomerSnapshot(){
+  const fieldsData=Object.fromEntries(FIELDS.map(k=>[k,$(k)?.value?.trim()||""]));
+  const weaponsData=(typeof weapons!=="undefined"?weapons:[]).map(w=>({short:!!w.short,make:(w.make||"").trim(),caliber:(w.caliber||"").trim(),serial:(w.serial||"").trim()}));
+  const lockedData=[...(typeof locked!=="undefined"?locked:[])].sort();
+  return JSON.stringify({fields:fieldsData,weapons:weaponsData,locked:lockedData});
+}
+
+function snapshotSavedState(){
+  savedStateStr=getCustomerSnapshot();
+  updateDirtyState(false);
+}
+
+function updateDirtyState(forceState){
+  if(typeof forceState==="boolean"){
+    isDirty=forceState;
+  }else{
+    const current=getCustomerSnapshot();
+    const emptySnap=JSON.stringify({
+      fields:Object.fromEntries(FIELDS.map(k=>[k,""])),
+      weapons:[],
+      locked:[]
+    });
+    isDirty=(current!==savedStateStr)&&(current!==emptySnap||savedStateStr!==emptySnap);
+  }
+
+  const saveBtn=$("save");
+  const floatWrap=$("floatSaveWrap");
+  const floatBtn=$("floatSave");
+
+  if(saveBtn){
+    saveBtn.classList.toggle("dirty",isDirty);
+  }
+  if(floatWrap&&floatBtn){
+    const isKundenTab=!$("kunden")?.hidden;
+    floatWrap.classList.toggle("hidden",!isDirty||!isKundenTab);
+    floatBtn.textContent=saveBtn?.textContent||(T[lang]?.save||"Save");
+  }
+}
+
 // Schaerfe = Streuung der Kantenstaerke (Laplace). Schwelle ist geschaetzt, am Handy anpassen.
 const SHARP_MIN=100;
 function sharpness(src){
@@ -299,7 +343,6 @@ async function read(side,source,camera){
     const found=side==="front"?parseFront(data.text):side==="back"?parseBack(data.text):side==="permit"?parsePermit(data.text):{};
     if(side==="permit"&&!locked.has("egn")&&(validEGN(found.egn)||validLNC(found.egn))&&$("egn").value&&found.egn!==$("egn").value){locked.clear();for(const k of FIELDS)set(k,"");weapons=[];drawWeapons();}
     if(side==="annex"){
-      // zweiter Durchgang mit anderer Seitenaufteilung findet oft fehlende Zeilen
       let list=parseAnnex(data.text);
       await annexWorker.setParameters({tessedit_pageseg_mode:"6"});
       const second=(await annexWorker.recognize(image)).data.text;
@@ -312,24 +355,20 @@ async function read(side,source,camera){
     for(const [k,v] of Object.entries(found))if(v)set(k,v);
     $("anon").textContent=side+":\n"+anonymize(data.text);
     if(side==="back"){
-      // Maschinenzeile nur mit lateinischer Erkennung lesen
       if(!latin){
         latin=await Tesseract.createWorker("eng");
         await latin.setParameters({tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<",tessedit_pageseg_mode:"6"});
       }
-      // Die Maschinenzeile steht unten: nur diesen Teil lesen
       const low=document.createElement("canvas");
       low.width=image.width;low.height=Math.round(image.height*.55);
       low.getContext("2d").drawImage(image,0,image.height-low.height,low.width,low.height,0,0,low.width,low.height);
       const mrz=(await latin.recognize(low)).data.text;
       $("raw").textContent+="\n---\n"+mrz;
-      // Maschinenzeile ist massgebend; gesperrte Felder bleiben
       const code=parseMRZ(mrz);
       for(const [k,v] of Object.entries({...code,...matchNames(frontText,code)})){
         const keepEgn=k==="egn"&&(validEGN($(k).value)||validLNC($(k).value));
         if(v&&!keepEgn)set(k,v);
       }
-      // Adresse steht oben: diesen Teil nur bulgarisch lesen
       bul=bul||await Tesseract.createWorker("bul");
       const top=document.createElement("canvas");
       top.width=image.width;top.height=Math.round(image.height*.65);
@@ -350,7 +389,7 @@ for(const id of ["front","back","permit","annex"]){
   const input=$(id);
   input.onchange=()=>{const f=input.files[0];input.value="";if(f)read(id,f)};
   input.parentElement.onclick=async e=>{
-    if(noCam||e.target===input)return; // ohne Zugriff: Kamera-App des Handys
+    if(noCam||e.target===input)return;
     e.preventDefault();
     if(input.disabled)return;
     side=id;
@@ -363,7 +402,6 @@ for(const id of ["front","back","permit","annex"]){
 $("close").onclick=closeCam;
 document.querySelectorAll(".snap").forEach(b=>b.onclick=()=>{
   const v=$("video");if(!v.videoWidth)return;
-  // nur den Ausschnitt im Rahmen uebernehmen
   const w=v.videoWidth*.94,h=Math.min(w/1.585,v.videoHeight);
   const c=document.createElement("canvas");c.width=2000;c.height=Math.round(2000*h/w);
   c.getContext("2d").drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,0,0,c.width,c.height);
@@ -380,6 +418,7 @@ $("reset").onclick=()=>{
 };
 render();
 </script>
+
 <script src="db.js"></script>
 <script src="permit.js"></script>
 <script src="shoot.js"></script>

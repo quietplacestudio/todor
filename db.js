@@ -85,15 +85,13 @@ $("search").oninput=()=>{
     const b=document.createElement("button");
     b.type="button";
     b.textContent=`${c.last} ${c.first} · …${c.egn.slice(-4)}`;
-    const selectCust=(e)=>{
-      if(e)e.preventDefault();
+    b.onclick=(e)=>{
+      if(e){e.preventDefault();e.stopPropagation();}
       locked.clear();
       fill(c);
       box.textContent="";
       $("search").value="";
     };
-    b.onmousedown=selectCust;
-    b.onclick=selectCust;
     box.append(b);
   }
 };
