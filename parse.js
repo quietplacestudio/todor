@@ -151,6 +151,10 @@ function parseFront(text){
   out.middle=out.middle||findMiddle(text,out.last,out.first);
   return out;
 }
+// nach der Hausnummer (samt bl./vh./et./ap.) ist Schluss
+function trimAddress(a){
+  return a.replace(/((?:^|[\s,.])(?:бул|ул|пл)(?![а-я])\.?[\s\S]*?\d+[А-Яа-я]?(?![\dА-Яа-я-])(?!\s*(?:-|януари|март|май|септември|IX))["“”]?(?:[\s,]*(?:бл|вх|ет|ап)\.?\s*№?\s*[\dА-Я]{1,3}(?![а-я]))*)[\s\S]*$/i,"$1");
+}
 function parseBack(text){
   // lateinisches "c." ist fast immer das kyrillische "с."
   const lines=text.split("\n").map(l=>l.trim().replace(/(^|\s)[cC]\./g,"$1с.")).filter(Boolean);
@@ -177,7 +181,7 @@ function parseBack(text){
     if(c)out.push(c);
     village=village||has(l,"гр|с(?=\\.)");
   }
-  return {address:out.join(", ")};
+  return {address:trimAddress(out.join(", "))};
 }
 // Struktur behalten, Inhalt unkenntlich machen (zum Weitergeben bei Fehlern)
 function anonymize(text){

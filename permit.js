@@ -14,11 +14,13 @@ function parsePermit(text){
     idIssuer:g(/Издадена на[^\n]*?\sот\s+([^\n]+)/i),
     address:g(/Адрес\s*:?\s*([\s\S]+?)(?=\n\s*да\s|$)/i).replace(/\s*\n\s*/g," "),
     permitBy:g(/издадено от\s*:?\s*([^\n]+)/i),
+    permitDate:g(new RegExp("(?:^|\\n)\\s*Дата\\s*:?\\s*"+d,"i")),
     permitValid:g(new RegExp("алидно до\\D{0,3}"+d,"i"))
   };
   // Namen stehen als Vorname, Vatersname, Familienname
   const m=t.match(/Разрешава се на[^\n]*\n\s*([А-Я-]{2,})\s+([А-Я-]{2,})\s+([А-Я-]{2,})/i);
   if(m)Object.assign(out,{first:m[1],middle:m[2],last:m[3]});
+  out.address=trimAddress(out.address);
   return out;
 }
 function parseAnnex(text){
@@ -41,6 +43,7 @@ function drawWeapons(){
     }
     box.append(set);
   });
+  if(typeof drawShoot==="function")drawShoot();
 }
 $("addWeapon").onclick=()=>{weapons.push({short:true});drawWeapons()};
 $("reset").addEventListener("click",()=>{weapons=[];drawWeapons()});

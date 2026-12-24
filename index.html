@@ -8,13 +8,13 @@
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:42rem;padding:1rem;font:1.35rem/1.4 system-ui,sans-serif;background:#fff;color:#000}
-h1{font-size:1.7em}
+body{margin:0 auto;max-width:42rem;padding:1rem;font:1.1rem/1.35 system-ui,sans-serif;background:#fff;color:#000}
+h1{font-size:1.3em}h2{font-size:1.1em;margin:.8rem 0 .3rem}.bar{margin-bottom:.4rem}.photo-row .file{background:#06367a;color:#fff;font-weight:700}select{font:inherit;width:100%;padding:.5rem;border:3px solid #000}
 button,.photo,input,textarea{font:inherit;width:100%;border:3px solid #000;border-radius:.4rem;padding:.7rem;background:#fff;color:#000}
 .photo{display:block;text-align:center;background:#06367a;color:#fff;font-weight:700;margin:.8rem 0;cursor:pointer;padding:1.4rem}
 .photo input{position:absolute;opacity:0;width:1px;height:1px}
 .photo:focus-within,button:focus-visible,input:focus{outline:5px solid #e69500}
-.langs{display:flex;gap:.5rem}
+.langs{display:flex;gap:.5rem;justify-content:flex-end}.langs button{width:3.4rem;padding:.2rem}.langs svg{display:block;width:100%}.langs [aria-pressed=true]{outline:4px solid #e69500}
 [aria-pressed=true]{background:#000;color:#fff}
 label.f{display:block;margin-top:1rem;font-weight:700}
 .bad{color:#a40000;font-weight:700}.good{color:#075e1c;font-weight:700}
@@ -31,17 +31,16 @@ input[readonly]{background:#d8f5de}
 </style>
 </head>
 <body>
-<div class="langs"><button data-l="bg">Български</button><button data-l="de">Deutsch</button><button data-l="en">English</button></div>
+<div class="langs"><button data-l="bg" aria-label="Български" title="Български"><svg viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#fff"/><rect y="1" width="6" height="1" fill="#00966e"/><rect y="2" width="6" height="1" fill="#d62612"/></svg></button><button data-l="de" aria-label="Deutsch" title="Deutsch"><svg viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#000"/><rect y="1" width="6" height="1" fill="#d00"/><rect y="2" width="6" height="1" fill="#fc0"/></svg></button><button data-l="en" aria-label="English" title="English"><svg viewBox="0 0 6 3"><rect width="6" height="3" fill="#012169"/><path d="M0 0L6 3M6 0L0 3" stroke="#fff" stroke-width=".6"/><path d="M3 0V3M0 1.5H6" stroke="#fff" stroke-width="1"/><path d="M3 0V3M0 1.5H6" stroke="#c8102e" stroke-width=".6"/></svg></button></div>
 <h1 data-t="title"></h1>
-<label class="photo"><span data-t="permitS"></span><input type="file" accept="image/*" capture="environment" id="permit"></label>
-<div class="bar"><label class="file"><span data-t="permitF"></span><input type="file" accept="image/*" id="permitF" hidden></label></div>
-<label class="photo"><span data-t="annexS"></span><input type="file" accept="image/*" capture="environment" id="annex"></label>
-<div class="bar"><label class="file"><span data-t="annexF"></span><input type="file" accept="image/*" id="annexF" hidden></label></div>
-<label class="photo"><span data-t="front"></span><input type="file" accept="image/*" capture="environment" id="front"></label>
-<label class="photo"><span data-t="back"></span><input type="file" accept="image/*" capture="environment" id="back"></label>
+<a href="#" id="redo" data-t="redo"></a>
+<h2 data-t="permG"></h2>
+<div class="bar photo-row"><label class="file"><span data-t="permitS"></span><input type="file" accept="image/*" capture="environment" id="permit" hidden></label><label class="file"><span data-t="annexS"></span><input type="file" accept="image/*" capture="environment" id="annex" hidden></label></div>
+<div class="bar"><label class="file"><span data-t="permitF"></span><input type="file" accept="image/*" id="permitF" hidden></label><label class="file"><span data-t="annexF"></span><input type="file" accept="image/*" id="annexF" hidden></label></div>
+<h2 data-t="idG"></h2>
+<div class="bar photo-row"><label class="file"><span data-t="front"></span><input type="file" accept="image/*" capture="environment" id="front" hidden></label><label class="file"><span data-t="back"></span><input type="file" accept="image/*" capture="environment" id="back" hidden></label></div>
 <div class="bar"><label class="file"><span data-t="fileF"></span><input type="file" accept="image/*" id="fileF" hidden></label><label class="file"><span data-t="fileB"></span><input type="file" accept="image/*" id="fileB" hidden></label></div>
 <label class="f" for="search" data-t="search"></label><input id="search" autocomplete="off"><div id="hits"></div>
-<p id="note" class="good" role="status"></p>
 <p id="status" role="status"></p>
 <p id="quality"></p>
 <canvas id="shot" hidden></canvas>
@@ -51,6 +50,13 @@ input[readonly]{background:#d8f5de}
 <p id="egnMsg"></p>
 <h2 data-t="weapons"></h2><div id="weapons"></div><button id="addWeapon" data-t="add"></button>
 <button id="save" data-t="save"></button>
+<p id="note" class="good" role="status"></p>
+<h2 data-t="shoot"></h2>
+<label class="f" for="wsel" data-t="weapon"></label><select id="wsel"></select>
+<label class="f" for="rounds" data-t="rounds"></label><input id="rounds" type="number" inputmode="numeric" value="50" min="1">
+<button id="enter" data-t="enter"></button><p id="shootMsg" class="good" role="status"></p>
+<h2 data-t="stock"></h2><div id="stock"></div>
+<div class="bar"><button id="police" data-t="police"></button><button id="undo" data-t="undo"></button></div>
 <button id="reset" data-t="reset"></button>
 <details><summary data-t="raw"></summary><pre id="raw"></pre></details>
 <details><summary data-t="diag"></summary><pre id="anon"></pre></details>
@@ -63,7 +69,7 @@ de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vord
 en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match"}};
 const $=id=>document.getElementById(id);
 let lang="bg",state="",worker,latin,bul,quality,frontText="";
-const FIELDS=["last","first","middle","egn","doc","birth","expiry","nationality","address","permit","permitBy","permitValid","idIssued","idIssuer"],locked=new Set();
+const FIELDS=["last","first","middle","egn","doc","birth","expiry","nationality","address","permit","permitBy","permitValid","idIssued","idIssuer","permitDate"],locked=new Set();
 const set=(k,v)=>{if(!locked.has(k))$(k).value=v};
 try{const l=localStorage.getItem("lang");if(["bg","de","en"].includes(l))lang=l}catch{}
 for(const k of FIELDS)
@@ -80,6 +86,11 @@ function render(){
   const v=$("egn").value,ok=validEGN(v)||validLNC(v);
   $("egnMsg").textContent=v?T[lang][ok?"ok":"no"]:"";
   $("egnMsg").className=ok?"good":"bad";
+  const foreign=validLNC($("egn").value)&&!validEGN($("egn").value);
+  for(const k of ["birth","expiry","nationality","permitValid"]){
+    const hide=k==="permitValid"||!foreign;
+    $(k).parentElement.hidden=hide;document.querySelector(`label[for=${k}]`).hidden=hide;
+  }
   const q=quality,low=q&&q.sharp<SHARP_MIN;
   $("quality").textContent=q?`${q.w}×${q.h} px · ${T[lang].sharp}: ${q.sharp}${low?" · "+T[lang].blurry:""}`:"";
   $("quality").className=low?"bad":"";
@@ -141,7 +152,7 @@ async function read(side,source,camera){
       // Adresse steht oben: diesen Teil nur bulgarisch lesen
       bul=bul||await Tesseract.createWorker("bul");
       const top=document.createElement("canvas");
-      top.width=image.width;top.height=Math.round(image.height*.5);
+      top.width=image.width;top.height=Math.round(image.height*.65);
       top.getContext("2d").drawImage(image,0,0);
       const upper=(await bul.recognize(top)).data.text;
       const {address}=parseBack(upper);
@@ -192,5 +203,6 @@ render();
 </script>
 <script src="db.js"></script>
 <script src="permit.js"></script>
+<script src="shoot.js"></script>
 </body>
 </html>
