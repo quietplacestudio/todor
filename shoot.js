@@ -1,6 +1,6 @@
-Object.assign(T.bg,{shoot:"Стрелба",scan:"Сканиране",cust:"Данни за клиента",nobody:"Няма избран клиент",p_kunden:"Клиенти",p_schiessen:"Стрелбище",p_verkauf:"Продажба",p_lager:"Склад",p_listen:"Списъци",sell:"Продажба",weapon:"Оръжие",rounds:"Брой патрони",enter:"Впиши",stock:"Наличност",police:"Списък за полицията (CSV)",undo:"Отмени последния запис",done2:"Вписано",miss:"Липсва име, оръжие или брой",redo:"Изчисти и прочети от по-добър източник",permitDate:"Разрешението е от дата",idG:"Лична карта",permG:"Разрешение"});
-Object.assign(T.de,{shoot:"Schießen",scan:"Scannen",cust:"Kundendaten",nobody:"Kein Kunde gewählt",p_kunden:"Kunden",p_schiessen:"Schießstand",p_verkauf:"Verkauf",p_lager:"Lager",p_listen:"Listen",sell:"Verkaufen",weapon:"Waffe",rounds:"Patronen",enter:"Eintragen",stock:"Lagerbestand",police:"Polizeiliste (CSV)",undo:"Letzten Eintrag zurücknehmen",done2:"Eingetragen",miss:"Name, Waffe oder Anzahl fehlt",redo:"Leeren und aus besserer Quelle neu lesen",permitDate:"Genehmigung vom",idG:"Personalausweis",permG:"Genehmigung"});
-Object.assign(T.en,{shoot:"Shooting",scan:"Scan",cust:"Customer data",nobody:"No customer selected",p_kunden:"Customers",p_schiessen:"Range",p_verkauf:"Sales",p_lager:"Stock",p_listen:"Lists",sell:"Sell",weapon:"Weapon",rounds:"Rounds",enter:"Enter",stock:"Stock",police:"Police list (CSV)",undo:"Undo last entry",done2:"Entered",miss:"Name, weapon or number missing",redo:"Clear and re-read from a better source",permitDate:"Permit dated",idG:"ID card",permG:"Permit"});
+Object.assign(T.bg,{shoot:"Стрелба",scan:"Сканиране",cust:"Данни за клиента",nobody:"Няма избран клиент",p_kunden:"Клиенти",p_schiessen:"Стрелбище",p_verkauf:"Продажба",p_lager:"Склад",p_listen:"Списъци",sell:"Продажба",weapon:"Оръжие",rounds:"Брой патрони",enter:"Впиши",stock:"Наличност",police:"Списък за полицията (CSV)",undo:"Отмени последния запис",done2:"Вписано",miss:"Липсва име, оръжие или брой",redo:"Изчисти и прочети от по-добър източник",permitDate:"Разрешението е от дата",idG:"Лична карта",permG:"Разрешение",sigShooter:"Подпис на стрелеца",sigStaff:"Подпис на инструктора / служителя",sigBuyer:"Подпис на купувача",sigSeller:"Подпис на продавача",clearSig:"Изчисти"});
+Object.assign(T.de,{shoot:"Schießen",scan:"Scannen",cust:"Kundendaten",nobody:"Kein Kunde gewählt",p_kunden:"Kunden",p_schiessen:"Schießstand",p_verkauf:"Verkauf",p_lager:"Lager",p_listen:"Listen",sell:"Verkaufen",weapon:"Waffe",rounds:"Patronen",enter:"Eintragen",stock:"Lagerbestand",police:"Polizeiliste (CSV)",undo:"Letzten Eintrag zurücknehmen",done2:"Eingetragen",miss:"Name, Waffe oder Anzahl fehlt",redo:"Leeren und aus besserer Quelle neu lesen",permitDate:"Genehmigung vom",idG:"Personalausweis",permG:"Genehmigung",sigShooter:"Unterschrift Schütze",sigStaff:"Unterschrift Aufsicht / Mitarbeiter",sigBuyer:"Unterschrift Käufer",sigSeller:"Unterschrift Verkäufer",clearSig:"Löschen"});
+Object.assign(T.en,{shoot:"Shooting",scan:"Scan",cust:"Customer data",nobody:"No customer selected",p_kunden:"Customers",p_schiessen:"Range",p_verkauf:"Sales",p_lager:"Stock",p_listen:"Lists",sell:"Sell",weapon:"Weapon",rounds:"Rounds",enter:"Enter",stock:"Stock",police:"Police list (CSV)",undo:"Undo last entry",done2:"Entered",miss:"Name, weapon or number missing",redo:"Clear and re-read from a better source",permitDate:"Permit dated",idG:"ID card",permG:"Permit",sigShooter:"Shooter signature",sigStaff:"Instructor / staff signature",sigBuyer:"Buyer signature",sigSeller:"Seller signature",clearSig:"Clear"});
 const TX={
 bg:{own:"Оръжия на стрелбището",arrival:"Приход на боеприпаси",date:"Дата",supplier:"Доставчик",inPermit:"№ на разрешение за доставка",office:"РУ / служба",addIn:"Впиши прихода",addOwn:"Добави оръжие",calList:"Списък с калибри (по един на ред)",month:"Месец",rangeBook:"Дневник на стрелбището (CSV)",ammoBook:"Книга за боеприпаси (CSV)",eik:"ЕИК на фирмата",kindText:"Текст за вид оръжие",unknown:"не е в списъка",police:"Отчет за полицията (Excel)",gaps:"Изтеглено, но липсват данни в записи №"},
 de:{own:"Leihwaffen des Schießstands",arrival:"Zugang Munition",date:"Datum",supplier:"Lieferant",inPermit:"Genehmigung der Lieferung",office:"Dienststelle",addIn:"Zugang eintragen",addOwn:"Waffe hinzufügen",calList:"Kaliberliste (eins pro Zeile)",month:"Monat",rangeBook:"Schießstandbuch (CSV)",ammoBook:"Munitionsbuch (CSV)",eik:"Firmennummer (ЕИК)",kindText:"Text zur Waffenart",unknown:"nicht in der Liste",police:"Polizeirapport (Excel)",gaps:"Heruntergeladen, aber Angaben fehlen bei Eintrag"},
@@ -48,6 +48,39 @@ const own=()=>store("range-own")||[];
 const guns=()=>[...weapons,...own().map(w=>({...w,rental:true}))];
 const label=w=>`${w.rental?"От стрелбище: ":""}${w.make||"?"} · ${w.caliber||"?"} · ${w.serial||"?"}`;
 
+function makeSigPad(canvas){
+  if(!canvas)return null;
+  const ctx=canvas.getContext("2d");
+  let drawing=false,empty=true;
+  function init(){ctx.lineWidth=2.5;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#000080";}
+  init();
+  function getPos(e){
+    const rect=canvas.getBoundingClientRect();
+    const scaleX=canvas.width/(rect.width||1),scaleY=canvas.height/(rect.height||1);
+    return {x:(e.clientX-rect.left)*scaleX,y:(e.clientY-rect.top)*scaleY};
+  }
+  function start(e){drawing=true;empty=false;const pos=getPos(e);ctx.beginPath();ctx.moveTo(pos.x,pos.y);}
+  function move(e){if(!drawing)return;const pos=getPos(e);ctx.lineTo(pos.x,pos.y);ctx.stroke();}
+  function stop(){if(drawing){drawing=false;ctx.closePath();}}
+  canvas.addEventListener("pointerdown",start);
+  canvas.addEventListener("pointermove",move);
+  canvas.addEventListener("pointerup",stop);
+  canvas.addEventListener("pointercancel",stop);
+  canvas.addEventListener("pointerleave",stop);
+  return {
+    clear(){ctx.clearRect(0,0,canvas.width,canvas.height);empty=true;init();},
+    isEmpty:()=>empty,
+    toDataURL:()=>empty?"":canvas.toDataURL("image/png")
+  };
+}
+const sigPads={};
+["sigShootBuyer","sigShootSeller","sigSellBuyer","sigSellSeller"].forEach(id=>{
+  const el=$(id);if(el)sigPads[id]=makeSigPad(el);
+});
+document.querySelectorAll(".sig-clear").forEach(b=>{
+  b.onclick=()=>{const target=b.dataset.sig;if(sigPads[target])sigPads[target].clear();};
+});
+
 function drawShoot(){
   const list=guns();
   for(const [id,av] of [["wsel","avail"],["wsel2","avail2"]]){
@@ -61,6 +94,23 @@ function drawShoot(){
   for(const e of shots().slice(-30).reverse()){
     const p=document.createElement("p");
     p.textContent=`${e.date} · ${e.last} ${e.first} · ${T[lang][e.sale?"sell":"shoot"]} · ${e.weapon} · ${e.caliber} · ${e.rounds}`;
+    if(e.buyerSig||e.sellerSig){
+      const box=document.createElement("div");
+      box.style.display="flex";box.style.gap="0.5rem";box.style.marginTop="0.3rem";
+      if(e.buyerSig){
+        const img=document.createElement("img");
+        img.src=e.buyerSig;img.title=T[lang][e.sale?"sigBuyer":"sigShooter"];
+        img.style.height="32px";img.style.border="1px solid #000";img.style.background="#fff";
+        box.append(img);
+      }
+      if(e.sellerSig){
+        const img=document.createElement("img");
+        img.src=e.sellerSig;img.title=T[lang][e.sale?"sigSeller":"sigStaff"];
+        img.style.height="32px";img.style.border="1px solid #000";img.style.background="#fff";
+        box.append(img);
+      }
+      p.append(box);
+    }
     log.append(p);
   }
   const rows=ledger(),box=$("stock");box.textContent="";
@@ -92,10 +142,15 @@ addEventListener("hashchange",route);
 function book(sale){
   const out=sale?"sellMsg":"shootMsg",w=guns()[$(sale?"wsel2":"wsel").value],n=Number($(sale?"qty":"rounds").value);
   if(!w?.caliber||!$("last").value||!(n>0))return msg("miss",out);
+  const bKey=sale?"sigSellBuyer":"sigShootBuyer",sKey=sale?"sigSellSeller":"sigShootSeller";
+  const buyerSig=sigPads[bKey]?sigPads[bKey].toDataURL():"";
+  const sellerSig=sigPads[sKey]?sigPads[sKey].toDataURL():"";
   const e=Object.fromEntries(FIELDS.map(k=>[k,$(k).value])),iso=day(new Date()),all=shots();
-  Object.assign(e,{iso,date:bgDate(iso),nr:sale?"":Math.max(0,...all.map(x=>x.nr||0))+1,weapon:w.make,serial:w.serial,caliber:cal(w.caliber),short:!!w.short,rental:!!w.rental,rounds:n,sale});
+  Object.assign(e,{iso,date:bgDate(iso),nr:sale?"":Math.max(0,...all.map(x=>x.nr||0))+1,weapon:w.make,serial:w.serial,caliber:cal(w.caliber),short:!!w.short,rental:!!w.rental,rounds:n,sale,buyerSig,sellerSig});
   moves(); // Anfangsbestand vor dem ersten neuen Eintrag uebernehmen
   store("range-shots",[...all,e]);
+  if(sigPads[bKey])sigPads[bKey].clear();
+  if(sigPads[sKey])sigPads[sKey].clear();
   drawShoot();msg("done2",out);
 }
 $("enter").onclick=()=>book(false);
@@ -169,8 +224,8 @@ function download(name,data,type){
 function csv(name,rows){
   download(`${name}-${$("month").value}.csv`,"\ufeff"+rows.map(r=>r.map(cell).join(";")).join("\r\n"),"text/csv");
 }
-const rangeRows=()=>[["№","Дата","Три имена","ЕГН / ЛНЧ","Оръжие","Фабричен №","Калибър","Патрони","Подпис"],
-  ...shots().filter(e=>!e.sale&&inMonth(e)).map(e=>[e.nr||"",e.date,names(e),txt(e.egn),(e.rental?"От стрелбище: ":"")+e.weapon,txt(e.serial),e.caliber,e.rounds,""])];
+const rangeRows=()=>[["№","Дата","Три имена","ЕГН / ЛНЧ","Оръжие","Фабричен №","Калибър","Патрони","Подпис стрелец","Подпис служител"],
+  ...shots().filter(e=>!e.sale&&inMonth(e)).map(e=>[e.nr||"",e.date,names(e),txt(e.egn),(e.rental?"От стрелбище: ":"")+e.weapon,txt(e.serial),e.caliber,e.rounds,e.buyerSig?"Да":"Не",e.sellerSig?"Да":"Не"])];
 const ammoRows=()=>[["Дата","Калибър","Приход","Разход","Наличност","Основание"],
   ...ledger().filter(inMonth).map(r=>[bgDate(r.iso),r.caliber,r.in||"",r.out||"",r.balance,r.doc])];
 $("police").onclick=async()=>{
