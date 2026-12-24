@@ -23,23 +23,34 @@ pre{white-space:pre-wrap;border:2px solid #000;padding:.6rem}
 #cam{position:fixed;inset:0;background:#000;overflow:auto;padding:.6rem;z-index:2}
 #view{position:relative}#view video{display:block;width:100%}
 #frame{position:absolute;left:3%;width:94%;top:50%;transform:translateY(-50%);aspect-ratio:1.585;border:4px solid #ffd400;border-radius:4%}
-.row{display:flex;gap:.4rem}.row button{width:auto;min-width:4rem}input[readonly]{background:#d8f5de}
-.bar{display:flex;gap:.5rem;margin-bottom:.6rem}#cam button{font-weight:700;padding:1rem}
+.row{display:flex;gap:.4rem}.row button{width:auto;min-width:4rem}fieldset{margin:.6rem 0;border:3px solid #000}fieldset input[type=checkbox]{width:1.6rem;height:1.6rem;margin-right:.5rem}fieldset label{display:block}
+input[readonly]{background:#d8f5de}
+.bar{display:flex;gap:.5rem;margin-bottom:.6rem}#cam button{font-weight:700;font-size:1rem;padding:.4rem}
+.file{flex:1;border:3px solid #000;border-radius:.4rem;padding:.5rem;text-align:center;cursor:pointer}
 #shot{width:100%;border:2px solid #000}
 </style>
 </head>
 <body>
 <div class="langs"><button data-l="bg">Български</button><button data-l="de">Deutsch</button><button data-l="en">English</button></div>
 <h1 data-t="title"></h1>
+<label class="photo"><span data-t="permitS"></span><input type="file" accept="image/*" capture="environment" id="permit"></label>
+<div class="bar"><label class="file"><span data-t="permitF"></span><input type="file" accept="image/*" id="permitF" hidden></label></div>
+<label class="photo"><span data-t="annexS"></span><input type="file" accept="image/*" capture="environment" id="annex"></label>
+<div class="bar"><label class="file"><span data-t="annexF"></span><input type="file" accept="image/*" id="annexF" hidden></label></div>
 <label class="photo"><span data-t="front"></span><input type="file" accept="image/*" capture="environment" id="front"></label>
 <label class="photo"><span data-t="back"></span><input type="file" accept="image/*" capture="environment" id="back"></label>
+<div class="bar"><label class="file"><span data-t="fileF"></span><input type="file" accept="image/*" id="fileF" hidden></label><label class="file"><span data-t="fileB"></span><input type="file" accept="image/*" id="fileB" hidden></label></div>
+<label class="f" for="search" data-t="search"></label><input id="search" autocomplete="off"><div id="hits"></div>
+<p id="note" class="good" role="status"></p>
 <p id="status" role="status"></p>
 <p id="quality"></p>
 <canvas id="shot" hidden></canvas>
-<div id="cam" hidden><div class="bar"><button id="snap" data-t="snap"></button><button id="close" data-t="close"></button></div>
+<div id="cam" hidden><div class="bar"><button class="snap" data-t="snap"></button><button id="close" data-t="close"></button><button class="snap" data-t="snap"></button></div>
 <div id="view"><video id="video" playsinline muted></video><div id="frame"></div></div></div>
 <div id="fields"></div>
 <p id="egnMsg"></p>
+<h2 data-t="weapons"></h2><div id="weapons"></div><button id="addWeapon" data-t="add"></button>
+<button id="save" data-t="save"></button>
 <button id="reset" data-t="reset"></button>
 <details><summary data-t="raw"></summary><pre id="raw"></pre></details>
 <details><summary data-t="diag"></summary><pre id="anon"></pre></details>
@@ -52,7 +63,7 @@ de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vord
 en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match"}};
 const $=id=>document.getElementById(id);
 let lang="bg",state="",worker,latin,bul,quality,frontText="";
-const FIELDS=["last","first","middle","egn","doc","birth","expiry","nationality","address"],locked=new Set();
+const FIELDS=["last","first","middle","egn","doc","birth","expiry","nationality","address","permit","permitBy","permitValid","idIssued","idIssuer"],locked=new Set();
 const set=(k,v)=>{if(!locked.has(k))$(k).value=v};
 try{const l=localStorage.getItem("lang");if(["bg","de","en"].includes(l))lang=l}catch{}
 for(const k of FIELDS)
@@ -94,7 +105,7 @@ async function prepare(file){
   return c;
 }
 async function read(side,source,camera){
-  const inputs=[$("front"),$("back")];inputs.forEach(i=>i.disabled=true);
+  const inputs=["front","back","permit","annex"].map($);inputs.forEach(i=>i.disabled=true);
   state="reading";render();
   try{
     worker=worker||await Tesseract.createWorker(["bul","eng"]);
@@ -103,7 +114,9 @@ async function read(side,source,camera){
     const shot=$("shot");shot.width=image.width;shot.height=image.height;shot.getContext("2d").drawImage(image,0,0);shot.hidden=false;
     const {data}=await worker.recognize(image);
     $("raw").textContent=data.text;
-    const found=side==="front"?parseFront(data.text):parseBack(data.text);
+    const found=side==="front"?parseFront(data.text):side==="back"?parseBack(data.text):side==="permit"?parsePermit(data.text):{};
+    if(side==="permit"&&found.egn&&$("egn").value&&found.egn!==$("egn").value){locked.clear();for(const k of FIELDS)set(k,"");weapons=[];drawWeapons();}
+    if(side==="annex"){const list=parseAnnex(data.text);if(list.length){weapons=list;drawWeapons();}}
     if(side==="front"){frontText=data.text;for(const k of FIELDS)set(k,"");}
     for(const [k,v] of Object.entries(found))if(v)set(k,v);
     $("anon").textContent=side+":\n"+anonymize(data.text);
@@ -136,13 +149,13 @@ async function read(side,source,camera){
       $("raw").textContent+="\n---\n"+upper;
       $("anon").textContent+="\nMRZ:\n"+anonymize(mrz)+"\nTOP:\n"+anonymize(upper);
     }
-    state="done";
+    state="done";lookup();
   }catch(e){console.error(e);state="fail";}
   inputs.forEach(i=>i.disabled=false);render();
 }
 let stream,side,noCam=!navigator.mediaDevices?.getUserMedia;
 function closeCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;$("cam").hidden=true}
-for(const id of ["front","back"]){
+for(const id of ["front","back","permit","annex"]){
   const input=$(id);
   input.onchange=()=>{const f=input.files[0];input.value="";if(f)read(id,f)};
   input.parentElement.onclick=async e=>{
@@ -157,14 +170,14 @@ for(const id of ["front","back"]){
   };
 }
 $("close").onclick=closeCam;
-$("snap").onclick=()=>{
+document.querySelectorAll(".snap").forEach(b=>b.onclick=()=>{
   const v=$("video");if(!v.videoWidth)return;
   // nur den Ausschnitt im Rahmen uebernehmen
   const w=v.videoWidth*.94,h=Math.min(w/1.585,v.videoHeight);
   const c=document.createElement("canvas");c.width=2000;c.height=Math.round(2000*h/w);
   c.getContext("2d").drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,0,0,c.width,c.height);
   closeCam();read(side,c,{w:v.videoWidth,h:v.videoHeight});
-};
+});
 $("egn").oninput=render;
 document.querySelectorAll("[data-lock]").forEach(b=>b.onclick=()=>{
   const k=b.dataset.lock;locked.has(k)?locked.delete(k):locked.add(k);render();
@@ -177,5 +190,7 @@ $("reset").onclick=()=>{
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem("lang",lang)}catch{};render()});
 render();
 </script>
+<script src="db.js"></script>
+<script src="permit.js"></script>
 </body>
 </html>

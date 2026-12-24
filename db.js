@@ -1,0 +1,43 @@
+// Kundenkartei: vorerst unverschluesselt nur auf diesem Geraet, daher nur Testdaten
+Object.assign(T.bg,{fileF:"Лице: от файл",fileB:"Гръб: от файл",search:"Търсене на клиент (име или ЕГН)",save:"Запази клиента",saved:"Записано",known:"Вече е регистриран, данните са заредени",need:"Липсва ЕГН или № на документа"});
+Object.assign(T.de,{fileF:"Vorderseite aus Datei",fileB:"Rückseite aus Datei",search:"Kunde suchen (Name oder EGN)",save:"Kunde speichern",saved:"Gespeichert",known:"Bereits erfasst, Daten geladen",need:"EGN oder Ausweisnummer fehlt"});
+Object.assign(T.en,{fileF:"Front from file",fileB:"Back from file",search:"Find customer (name or EGN)",save:"Save customer",saved:"Saved",known:"Already registered, data loaded",need:"EGN or document number missing"});
+let note="";
+const load=()=>{try{return JSON.parse(localStorage.getItem("range-customers"))||[]}catch{return []}};
+const same=(c,egn,doc)=>(egn&&c.egn===egn)||(doc&&c.doc===doc);
+function showNote(k){note=k;const e=$("note");e.dataset.t=k;e.textContent=k?T[lang][k]:"";}
+// gespeicherte (geprueft) Werte gelten; neue Ausweisdaten aus dem Scan bleiben
+function fill(c,scanned){
+  for(const k of FIELDS){
+    const fresh=scanned&&["doc","expiry","permit","permitBy","permitValid","idIssued","idIssuer"].includes(k)&&$(k).value;
+    if(!fresh)set(k,c[k]||"");
+  }
+  if(!scanned||!weapons.length){weapons=(c.weapons||[]).map(w=>({...w}));drawWeapons();}
+  showNote("known");render();
+}
+function lookup(){
+  const c=load().find(c=>same(c,$("egn").value,$("doc").value));
+  if(c)fill(c,true);else showNote("");
+}
+$("save").onclick=()=>{
+  const c=Object.fromEntries(FIELDS.map(k=>[k,$(k).value.trim()]));
+  c.weapons=weapons;
+  if(!c.egn&&!c.doc)return showNote("need");
+  const all=load(),i=all.findIndex(o=>same(o,c.egn,c.doc));
+  i<0?all.push(c):all[i]=c;
+  try{localStorage.setItem("range-customers",JSON.stringify(all));showNote("saved")}catch(e){console.error(e);showNote("fail")}
+};
+$("search").oninput=()=>{
+  const q=$("search").value.trim().toLowerCase(),box=$("hits");box.textContent="";
+  if(q.length<2)return;
+  for(const c of load().filter(c=>`${c.last} ${c.first} ${c.middle} ${c.egn}`.toLowerCase().includes(q)).slice(0,5)){
+    const b=document.createElement("button");
+    b.textContent=`${c.last} ${c.first} · …${c.egn.slice(-4)}`;
+    b.onclick=()=>{locked.clear();fill(c);box.textContent="";$("search").value=""};
+    box.append(b);
+  }
+};
+$("reset").addEventListener("click",()=>{showNote("");$("search").value="";$("hits").textContent=""});
+for(const [id,s] of [["fileF","front"],["fileB","back"],["permitF","permit"],["annexF","annex"]])
+  $(id).onchange=e=>{const f=e.target.files[0];e.target.value="";if(f&&!$("front").disabled)read(s,f)};
+render();
