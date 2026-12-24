@@ -137,7 +137,7 @@ function route(){
   document.querySelectorAll("section").forEach(e=>e.hidden=e.id!==page);
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+page));
   drawShoot();
-  if(typeof updateDirtyState==="function")updateDirtyState();
+  if(typeof checkDirty==="function")checkDirty();
 }
 addEventListener("hashchange",route);
 function book(sale){

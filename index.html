@@ -262,52 +262,8 @@ function render(){
   const q=quality,low=q&&q.sharp<SHARP_MIN;
   $("quality").textContent=q?`${q.w}×${q.h} px · ${T[lang].sharp}: ${q.sharp}${low?" · "+T[lang].blurry:""}`:"";
   $("quality").className=low?"bad":"";
-  if(typeof updateDirtyState==="function")updateDirtyState();
+  if(typeof checkDirty==="function")checkDirty();
 }
-
-/* Dirty State (Unsaved Changes) Tracking */
-let savedStateStr="";
-let isDirty=false;
-
-function getCustomerSnapshot(){
-  const fieldsData=Object.fromEntries(FIELDS.map(k=>[k,$(k)?.value?.trim()||""]));
-  const weaponsData=(typeof weapons!=="undefined"?weapons:[]).map(w=>({short:!!w.short,make:(w.make||"").trim(),caliber:(w.caliber||"").trim(),serial:(w.serial||"").trim()}));
-  const lockedData=[...(typeof locked!=="undefined"?locked:[])].sort();
-  return JSON.stringify({fields:fieldsData,weapons:weaponsData,locked:lockedData});
-}
-
-function snapshotSavedState(){
-  savedStateStr=getCustomerSnapshot();
-  updateDirtyState(false);
-}
-
-function updateDirtyState(forceState){
-  if(typeof forceState==="boolean"){
-    isDirty=forceState;
-  }else{
-    const current=getCustomerSnapshot();
-    const emptySnap=JSON.stringify({
-      fields:Object.fromEntries(FIELDS.map(k=>[k,""])),
-      weapons:[],
-      locked:[]
-    });
-    isDirty=(current!==savedStateStr)&&(current!==emptySnap||savedStateStr!==emptySnap);
-  }
-
-  const saveBtn=$("save");
-  const floatWrap=$("floatSaveWrap");
-  const floatBtn=$("floatSave");
-
-  if(saveBtn){
-    saveBtn.classList.toggle("dirty",isDirty);
-  }
-  if(floatWrap&&floatBtn){
-    const isKundenTab=!$("kunden")?.hidden;
-    floatWrap.classList.toggle("hidden",!isDirty||!isKundenTab);
-    floatBtn.textContent=saveBtn?.textContent||(T[lang]?.save||"Save");
-  }
-}
-
 // Schaerfe = Streuung der Kantenstaerke (Laplace). Schwelle ist geschaetzt, am Handy anpassen.
 const SHARP_MIN=100;
 function sharpness(src){
@@ -380,6 +336,7 @@ async function read(side,source,camera){
       $("anon").textContent+="\nMRZ:\n"+anonymize(mrz)+"\nTOP:\n"+anonymize(upper);
     }
     state="done";lookup();
+    if(typeof markDirty==="function")markDirty();
   }catch(e){console.error(e);state="fail";}
   inputs.forEach(i=>i.disabled=false);render();
 }

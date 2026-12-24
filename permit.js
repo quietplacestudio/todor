@@ -54,16 +54,15 @@ function drawWeapons(){
     for(const k of ["short","make","caliber","serial"]){
       const label=document.createElement("label"),i=document.createElement("input"),s=document.createElement("span");
       s.dataset.t=k;s.textContent=T[lang][k];
-      if(k==="short"){i.type="checkbox";i.checked=w.short;i.onchange=()=>{w.short=i.checked;if(typeof updateDirtyState==="function")updateDirtyState();};label.append(i,s)}
-      else{i.value=w[k]||"";i.oninput=()=>{w[k]=i.value;if(typeof updateDirtyState==="function")updateDirtyState();};label.append(s,i)}
+      if(k==="short"){i.type="checkbox";i.checked=w.short;i.onchange=()=>{w.short=i.checked;if(typeof markDirty==="function")markDirty();};label.append(i,s)}
+      else{i.value=w[k]||"";i.oninput=()=>{w[k]=i.value;if(typeof markDirty==="function")markDirty();};label.append(s,i)}
       set.append(label);
     }
-    const del=document.createElement("button");del.textContent="✕";del.onclick=()=>{weapons.splice(weapons.indexOf(w),1);drawWeapons()};
+    const del=document.createElement("button");del.textContent="✕";del.onclick=()=>{weapons.splice(weapons.indexOf(w),1);drawWeapons();if(typeof markDirty==="function")markDirty();};
     set.append(del);box.append(set);
   });
   if(typeof drawShoot==="function")drawShoot();
-  if(typeof updateDirtyState==="function")updateDirtyState();
 }
-$("addWeapon").onclick=()=>{weapons.push({short:true});drawWeapons()};
+$("addWeapon").onclick=()=>{weapons.push({short:true});drawWeapons();if(typeof markDirty==="function")markDirty();};
 $("reset").addEventListener("click",()=>{weapons=[];drawWeapons()});
 render();
