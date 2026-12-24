@@ -2,9 +2,9 @@ Object.assign(T.bg,{shoot:"Стрелба",scan:"Сканиране",cust:"Да�
 Object.assign(T.de,{shoot:"Schießen",scan:"Scannen",cust:"Kundendaten",nobody:"Kein Kunde gewählt",p_kunden:"Kunden",p_schiessen:"Schießstand",p_verkauf:"Verkauf",p_lager:"Lager",p_listen:"Listen",sell:"Verkaufen",weapon:"Waffe",rounds:"Patronen",enter:"Eintragen",stock:"Lagerbestand",police:"Polizeiliste (CSV)",undo:"Letzten Eintrag zurücknehmen",done2:"Eingetragen",miss:"Name, Waffe oder Anzahl fehlt",redo:"Leeren und aus besserer Quelle neu lesen",permitDate:"Genehmigung vom",idG:"Personalausweis",permG:"Genehmigung",sigShooter:"Unterschrift Schütze",sigStaff:"Unterschrift Aufsicht / Mitarbeiter",sigBuyer:"Unterschrift Käufer",sigSeller:"Unterschrift Verkäufer",clearSig:"Löschen",expandSig:"⛶ Vollbild",shrinkSig:"✓ Fertig"});
 Object.assign(T.en,{shoot:"Shooting",scan:"Scan",cust:"Customer data",nobody:"No customer selected",p_kunden:"Customers",p_schiessen:"Range",p_verkauf:"Sales",p_lager:"Stock",p_listen:"Lists",sell:"Sell",weapon:"Weapon",rounds:"Rounds",enter:"Enter",stock:"Stock",police:"Police list (CSV)",undo:"Undo last entry",done2:"Entered",miss:"Name, weapon or number missing",redo:"Clear and re-read from a better source",permitDate:"Permit dated",idG:"ID card",permG:"Permit",sigShooter:"Shooter signature",sigStaff:"Instructor / staff signature",sigBuyer:"Buyer signature",sigSeller:"Seller signature",clearSig:"Clear",expandSig:"⛶ Fullscreen",shrinkSig:"✓ Done"});
 const TX={
-bg:{own:"Оръжия на стрелбището",arrival:"Приход на боеприпаси",date:"Дата",supplier:"Доставчик",inPermit:"№ на разрешение за доставка",office:"РУ / служба",addIn:"Впиши прихода",addOwn:"Добави оръжие",calList:"Списък с калибри (по един на ред)",month:"Месец",rangeBook:"Дневник на стрелбището (CSV)",ammoBook:"Книга за боеприпаси (CSV)",eik:"ЕИК на фирмата",kindText:"Текст за вид оръжие",unknown:"не е в списъка",police:"Отчет за полицията (Excel)",gaps:"Изтеглено, но липсват данни в записи №"},
-de:{own:"Leihwaffen des Schießstands",arrival:"Zugang Munition",date:"Datum",supplier:"Lieferant",inPermit:"Genehmigung der Lieferung",office:"Dienststelle",addIn:"Zugang eintragen",addOwn:"Waffe hinzufügen",calList:"Kaliberliste (eins pro Zeile)",month:"Monat",rangeBook:"Schießstandbuch (CSV)",ammoBook:"Munitionsbuch (CSV)",eik:"Firmennummer (ЕИК)",kindText:"Text zur Waffenart",unknown:"nicht in der Liste",police:"Polizeirapport (Excel)",gaps:"Heruntergeladen, aber Angaben fehlen bei Eintrag"},
-en:{own:"Range rental weapons",arrival:"Ammunition received",date:"Date",supplier:"Supplier",inPermit:"Delivery permit",office:"Police office",addIn:"Enter receipt",addOwn:"Add weapon",calList:"Calibre list (one per line)",month:"Month",rangeBook:"Range book (CSV)",ammoBook:"Ammunition book (CSV)",eik:"Company ID (ЕИК)",kindText:"Weapon type text",unknown:"not in the list",police:"Police report (Excel)",gaps:"Downloaded, but data is missing in entry"}};
+bg:{own:"Оръжия на стрелбището",arrival:"Приход на боеприпаси",date:"Дата",supplier:"Доставчик",inPermit:"№ на разрешение за доставка",office:"РУ / служба",addIn:"Впиши прихода",addOwn:"Добави оръжие",calList:"Списък с калибри (по един на ред)",month:"Месец",policeTitle:"Отчет за полицията",policeXls:"Отчет полиция (Excel)",policePdf:"Отчет полиция (PDF)",rangeBookTitle:"Дневник на стрелбището",rangeBookXls:"Дневник стрелбище (Excel)",rangeBookPdf:"Дневник стрелбище (PDF)",ammoBookTitle:"Книга за боеприпаси",ammoBookXls:"Книга боеприпаси (Excel)",ammoBookPdf:"Книга боеприпаси (PDF)",eik:"ЕИК на фирмата",kindText:"Текст за вид оръжие",unknown:"не е в списъка",gaps:"Изтеглено, но липсват данни в записи №"},
+de:{own:"Leihwaffen des Schießstands",arrival:"Zugang Munition",date:"Datum",supplier:"Lieferant",inPermit:"Genehmigung der Lieferung",office:"Dienststelle",addIn:"Zugang eintragen",addOwn:"Waffe hinzufügen",calList:"Kaliberliste (eins pro Zeile)",month:"Monat",policeTitle:"Polizeirapport",policeXls:"Polizeirapport (Excel)",policePdf:"Polizeirapport (PDF)",rangeBookTitle:"Schießstandbuch",rangeBookXls:"Schießstandbuch (Excel)",rangeBookPdf:"Schießstandbuch (PDF)",ammoBookTitle:"Munitionsbuch",ammoBookXls:"Munitionsbuch (Excel)",ammoBookPdf:"Munitionsbuch (PDF)",eik:"Firmennummer (ЕИК)",kindText:"Text zur Waffenart",unknown:"nicht in der Liste",gaps:"Heruntergeladen, aber Angaben fehlen bei Eintrag"},
+en:{own:"Range rental weapons",arrival:"Ammunition received",date:"Date",supplier:"Supplier",inPermit:"Delivery permit",office:"Police office",addIn:"Enter receipt",addOwn:"Add weapon",calList:"Calibre list (one per line)",month:"Month",policeTitle:"Police report",policeXls:"Police report (Excel)",policePdf:"Police report (PDF)",rangeBookTitle:"Range logbook",rangeBookXls:"Range logbook (Excel)",rangeBookPdf:"Range logbook (PDF)",ammoBookTitle:"Ammunition logbook",ammoBookXls:"Ammunition logbook (Excel)",ammoBookPdf:"Ammunition logbook (PDF)",eik:"Company ID (ЕИК)",kindText:"Weapon type text",unknown:"not in the list",gaps:"Downloaded, but data is missing in entry"}};
 for(const l in TX)Object.assign(T[l],TX[l]);
 const store=(k,v)=>{if(v!==undefined)localStorage.setItem(k,JSON.stringify(v));else try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 
@@ -264,7 +264,196 @@ $("police").onclick=async()=>{
     $("listMsg").textContent=bad.length?`${T[lang].gaps} ${bad.join(", ")}`:"";
   }catch(err){console.error(err);$("listMsg").textContent=T[lang].fail;}
 };
-$("rangeBook").onclick=()=>csv("strelbishte",rangeRows());
-$("ammoBook").onclick=()=>csv("boepripasi",ammoRows());
+if($("rangeBook"))$("rangeBook").onclick=()=>csv("strelbishte",rangeRows());
+if($("ammoBook"))$("ammoBook").onclick=()=>csv("boepripasi",ammoRows());
+
+async function rangeBookXlsx(){
+  const wb=new ExcelJS.Workbook();
+  const ws=wb.addWorksheet("Стрелбище");
+  ws.columns=[
+    {header:"№",key:"nr",width:8},
+    {header:"Дата",key:"date",width:14},
+    {header:"Три имена",key:"names",width:30},
+    {header:"ЕГН / ЛНЧ",key:"egn",width:16},
+    {header:"Оръжие",key:"weapon",width:25},
+    {header:"Фабричен №",key:"serial",width:18},
+    {header:"Калибър",key:"caliber",width:15},
+    {header:"Патрони",key:"rounds",width:12},
+    {header:"Подпис стрелец",key:"bSig",width:16},
+    {header:"Подпис служител",key:"sSig",width:16}
+  ];
+  const headerRow=ws.getRow(1);
+  headerRow.font={bold:true,color:{argb:"FFFFFFFF"}};
+  headerRow.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF1E3A8A"}};
+  headerRow.alignment={vertical:"middle",horizontal:"center"};
+
+  const entries=shots().filter(e=>!e.sale&&inMonth(e));
+  entries.forEach((e,idx)=>{
+    const row=ws.addRow({
+      nr:e.nr||(idx+1),
+      date:e.date,
+      names:names(e),
+      egn:e.egn||"",
+      weapon:(e.rental?"От стрелбище: ":"")+e.weapon,
+      serial:e.serial||"",
+      caliber:e.caliber,
+      rounds:e.rounds,
+      bSig:e.buyerSig?"Да":"Не",
+      sSig:e.sellerSig?"Да":"Не"
+    });
+    row.getCell("egn").numFmt="@";
+    row.getCell("serial").numFmt="@";
+    row.getCell("rounds").numFmt="#,##0";
+    row.alignment={vertical:"middle"};
+  });
+  return wb.xlsx.writeBuffer();
+}
+
+async function ammoBookXlsx(){
+  const wb=new ExcelJS.Workbook();
+  const ws=wb.addWorksheet("Боеприпаси");
+  ws.columns=[
+    {header:"Дата",key:"date",width:14},
+    {header:"Калибър",key:"caliber",width:18},
+    {header:"Приход",key:"in",width:12},
+    {header:"Разход",key:"out",width:12},
+    {header:"Наличност",key:"balance",width:14},
+    {header:"Основание",key:"doc",width:40}
+  ];
+  const headerRow=ws.getRow(1);
+  headerRow.font={bold:true,color:{argb:"FFFFFFFF"}};
+  headerRow.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF1E3A8A"}};
+  headerRow.alignment={vertical:"middle",horizontal:"center"};
+
+  const rows=ledger().filter(inMonth);
+  rows.forEach(r=>{
+    const row=ws.addRow({
+      date:bgDate(r.iso),
+      caliber:r.caliber,
+      in:r.in||"",
+      out:r.out||"",
+      balance:r.balance!==undefined?r.balance:"",
+      doc:r.doc||""
+    });
+    if(r.in)row.getCell("in").numFmt="#,##0";
+    if(r.out)row.getCell("out").numFmt="#,##0";
+    if(r.balance!==undefined)row.getCell("balance").numFmt="#,##0";
+    row.alignment={vertical:"middle"};
+  });
+  return wb.xlsx.writeBuffer();
+}
+
+function pdfExport(titleText, tableHtml, fileName, landscape=true){
+  const wrapper=document.createElement("div");
+  wrapper.style.padding="20px";
+  wrapper.style.color="#0f172a";
+  wrapper.style.fontFamily="system-ui, -apple-system, sans-serif";
+  wrapper.innerHTML=`
+    <div style="margin-bottom:15px;border-bottom:2px solid #1e3a8a;padding-bottom:8px">
+      <h2 style="margin:0;color:#1e3a8a;font-size:18px">${titleText}</h2>
+      <div style="font-size:12px;color:#64748b;margin-top:4px">${T[lang]?.month||"Monat"}: ${$("month").value}</div>
+    </div>
+    <style>
+      table{width:100%;border-collapse:collapse;font-size:11px}
+      th{background-color:#f1f5f9;color:#1e293b;font-weight:bold;border:1px solid #cbd5e1;padding:6px 8px;text-align:left}
+      td{border:1px solid #cbd5e1;padding:5px 8px;vertical-align:middle}
+      tr:nth-child(even){background-color:#f8fafc}
+      .text-center{text-align:center}
+      .text-right{text-align:right}
+      img.sig-img{height:24px;max-width:70px;display:block;margin:0 auto}
+    </style>
+    ${tableHtml}
+  `;
+  const opt={
+    margin:8,
+    filename:fileName,
+    image:{type:"jpeg",quality:0.98},
+    html2canvas:{scale:2,useCORS:true,logging:false},
+    jsPDF:{unit:"mm",format:"a4",orientation:landscape?"landscape":"portrait"}
+  };
+  html2pdf().set(opt).from(wrapper).save();
+}
+
+if($("policeXls"))$("policeXls").onclick=async()=>{
+  try{
+    const res=await fetch("vorlage.xlsx");if(!res.ok)throw new Error("vorlage.xlsx "+res.status);
+    const [y,m]=$("month").value.split("-");
+    download(`Стрелбище_${m}.${y.slice(2)}.xlsx`,await policeBook(await res.arrayBuffer()),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    const bad=policeEntries().filter(missing).map(e=>e.nr);
+    $("listMsg").textContent=bad.length?`${T[lang].gaps} ${bad.join(", ")}`:"";
+  }catch(err){console.error(err);$("listMsg").textContent=T[lang].fail;}
+};
+
+if($("policePdf"))$("policePdf").onclick=()=>{
+  try{
+    const entries=policeEntries();
+    const bad=entries.filter(missing).map(e=>e.nr);
+    $("listMsg").textContent=bad.length?`${T[lang].gaps} ${bad.join(", ")}`:"";
+    const headers=["ЕИК","Дата","Град","Име","Презиме","Фамилия","ЕГН","Роден","Документ","Издаден","Валиден","Издател","Гражд.","Вид оръжие","Фабр. №","Калибър","Патрони"];
+    const rowsHtml=entries.map(e=>{
+      const r=policeRow(e);
+      const fmt=v=>v instanceof Date?bgDate(day(v)):(v??"");
+      return `<tr>${r.map((c,i)=>`<td class="${i===16?'text-right':''}">${fmt(c)}</td>`).join('')}</tr>`;
+    }).join('');
+    const tableHtml=`<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    pdfExport(T[lang].policeTitle||"Отчет за полицията",tableHtml,`Police_${$("month").value}.pdf`,true);
+  }catch(err){console.error(err);$("listMsg").textContent=T[lang].fail;}
+};
+
+if($("rangeBookXls"))$("rangeBookXls").onclick=async()=>{
+  try{
+    const buf=await rangeBookXlsx();
+    download(`Strelbishte-${$("month").value}.xlsx`,buf,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }catch(err){console.error(err);$("listMsg").textContent=T[lang].fail;}
+};
+
+if($("rangeBookPdf"))$("rangeBookPdf").onclick=()=>{
+  try{
+    const entries=shots().filter(e=>!e.sale&&inMonth(e));
+    const headers=["№","Дата","Три имена","ЕГН / ЛНЧ","Оръжие","Фабричен №","Калибър","Патрони","Подпис стрелец","Подпис служител"];
+    const rowsHtml=entries.map((e,n)=>`
+      <tr>
+        <td class="text-center">${e.nr||(n+1)}</td>
+        <td>${e.date||""}</td>
+        <td>${names(e)}</td>
+        <td>${e.egn||""}</td>
+        <td>${(e.rental?"От стрелбище: ":"")+e.weapon}</td>
+        <td>${e.serial||""}</td>
+        <td>${e.caliber||""}</td>
+        <td class="text-right">${e.rounds||0}</td>
+        <td class="text-center">${e.buyerSig?`<img class="sig-img" src="${e.buyerSig}">`:'Не'}</td>
+        <td class="text-center">${e.sellerSig?`<img class="sig-img" src="${e.sellerSig}">`:'Не'}</td>
+      </tr>
+    `).join('');
+    const tableHtml=`<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    pdfExport(T[lang].rangeBookTitle||"Дневник на стрелбището",tableHtml,`Strelbishte-${$("month").value}.pdf`,true);
+  }catch(err){console.error(err);$("listMsg").textContent=T[lang].fail;}
+};
+
+if($("ammoBookXls"))$("ammoBookXls").onclick=async()=>{
+  try{
+    const buf=await ammoBookXlsx();
+    download(`Boepripasi-${$("month").value}.xlsx`,buf,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }catch(err){console.error(err);$("listMsg").textContent=T[lang].fail;}
+};
+
+if($("ammoBookPdf"))$("ammoBookPdf").onclick=()=>{
+  try{
+    const rows=ledger().filter(inMonth);
+    const headers=["Дата","Калибър","Приход","Разход","Наличност","Основание"];
+    const rowsHtml=rows.map(r=>`
+      <tr>
+        <td>${bgDate(r.iso)}</td>
+        <td>${r.caliber}</td>
+        <td class="text-right">${r.in||""}</td>
+        <td class="text-right">${r.out||""}</td>
+        <td class="text-right">${r.balance!==undefined?r.balance:""}</td>
+        <td>${r.doc||""}</td>
+      </tr>
+    `).join('');
+    const tableHtml=`<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    pdfExport(T[lang].ammoBookTitle||"Книга за боеприпаси",tableHtml,`Boepripasi-${$("month").value}.pdf`,false);
+  }catch(err){console.error(err);$("listMsg").textContent=T[lang].fail;}
+};
 $("mDate").value=day(new Date());
 drawShoot();route();render();

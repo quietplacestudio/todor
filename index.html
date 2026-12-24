@@ -59,9 +59,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .photo-row .file:hover{background:linear-gradient(to bottom,#2563eb,#1e40af)}
 .photo-row .file:active{box-shadow:0 1px 0 #172554!important}
 
-#save,#enter,#sell,#addIn,#addOwn,#police,#rangeBook,#ammoBook,#addWeapon{background:linear-gradient(to bottom,#2563eb,#1d4ed8);border-color:#1e40af;box-shadow:0 4px 0 #1e3a8a,0 4px 10px rgba(37,99,235,.25)}
-#save:hover,#enter:hover,#sell:hover,#addIn:hover,#addOwn:hover,#police:hover,#rangeBook:hover,#ammoBook:hover,#addWeapon:hover{background:linear-gradient(to bottom,#3b82f6,#2563eb)}
-#save:active,#enter:active,#sell:active,#addIn:active,#addOwn:active,#police:active,#rangeBook:active,#ammoBook:active,#addWeapon:active{box-shadow:0 1px 0 #1e3a8a!important}
+#save,#enter,#sell,#addIn,#addOwn,#police,#rangeBook,#ammoBook,#policeXls,#policePdf,#rangeBookXls,#rangeBookPdf,#ammoBookXls,#ammoBookPdf,#addWeapon{background:linear-gradient(to bottom,#2563eb,#1d4ed8);border-color:#1e40af;box-shadow:0 4px 0 #1e3a8a,0 4px 10px rgba(37,99,235,.25)}
+#save:hover,#enter:hover,#sell:hover,#addIn:hover,#addOwn:hover,#police:hover,#rangeBook:hover,#ammoBook:hover,#policeXls:hover,#policePdf:hover,#rangeBookXls:hover,#rangeBookPdf:hover,#ammoBookXls:hover,#ammoBookPdf:hover,#addWeapon:hover{background:linear-gradient(to bottom,#3b82f6,#2563eb)}
+#save:active,#enter:active,#sell:active,#addIn:active,#addOwn:active,#police:active,#rangeBook:active,#ammoBook:active,#policeXls:active,#policePdf:active,#rangeBookXls:active,#rangeBookPdf:active,#ammoBookXls:active,#ammoBookPdf:active,#addWeapon:active{box-shadow:0 1px 0 #1e3a8a!important}
 
 #reset{background:linear-gradient(to bottom,#64748b,#475569);border-color:#334155;box-shadow:0 4px 0 #1e293b}
 #reset:hover{background:linear-gradient(to bottom,#94a3b8,#64748b)}
@@ -265,7 +265,33 @@ summary:hover{background:#f8fafc;border-color:#94a3b8}
 <details><summary data-t="arrival"></summary><label class="f" for="mDate" data-t="date"></label><input id="mDate" autocomplete="off" type="date"><label class="f" for="mCal" data-t="caliber"></label><select id="mCal"></select><label class="f" for="mQty" data-t="rounds"></label><input id="mQty" autocomplete="off" type="number" inputmode="numeric" min="1"><label class="f" for="mSup" data-t="supplier"></label><input id="mSup" autocomplete="off"><label class="f" for="mPermit" data-t="inPermit"></label><input id="mPermit" autocomplete="off"><label class="f" for="mOffice" data-t="office"></label><input id="mOffice" autocomplete="off"><button id="addIn" data-t="addIn"></button><p id="inMsg" class="good" role="status"></p></details>
 <details><summary data-t="own"></summary><div id="ownList"></div><label class="f" for="oMake" data-t="make"></label><input id="oMake" autocomplete="off"><label class="f" for="oCal" data-t="caliber"></label><select id="oCal"></select><label class="f" for="oSerial" data-t="serial"></label><input id="oSerial" autocomplete="off"><label><input type="checkbox" id="oShort" checked> <span data-t="short"></span></label><button id="addOwn" data-t="addOwn"></button></details>
 <details><summary data-t="calList"></summary><textarea id="cals" rows="10"></textarea></details></section>
-<section id="listen"><label class="f" for="month" data-t="month"></label><input id="month" autocomplete="off" type="month"><button id="police" data-t="police"></button><button id="rangeBook" data-t="rangeBook"></button><button id="ammoBook" data-t="ammoBook"></button><p id="listMsg" class="bad" role="status"></p><details><summary>ЕИК</summary><label class="f" for="eik" data-t="eik"></label><input id="eik" autocomplete="off"><label class="f" for="kindText" data-t="kindText"></label><input id="kindText" autocomplete="off"></details><div id="log"></div><button id="undo" data-t="undo"></button></section>
+<section id="listen"><label class="f" for="month" data-t="month"></label><input id="month" autocomplete="off" type="month">
+
+<div style="margin-top:0.8rem">
+  <label class="f" data-t="policeTitle"></label>
+  <div style="display:flex;gap:0.5rem;margin-top:0.3rem">
+    <button type="button" id="policeXls" data-t="policeXls"></button>
+    <button type="button" id="policePdf" data-t="policePdf"></button>
+  </div>
+</div>
+
+<div style="margin-top:0.8rem">
+  <label class="f" data-t="rangeBookTitle"></label>
+  <div style="display:flex;gap:0.5rem;margin-top:0.3rem">
+    <button type="button" id="rangeBookXls" data-t="rangeBookXls"></button>
+    <button type="button" id="rangeBookPdf" data-t="rangeBookPdf"></button>
+  </div>
+</div>
+
+<div style="margin-top:0.8rem">
+  <label class="f" data-t="ammoBookTitle"></label>
+  <div style="display:flex;gap:0.5rem;margin-top:0.3rem">
+    <button type="button" id="ammoBookXls" data-t="ammoBookXls"></button>
+    <button type="button" id="ammoBookPdf" data-t="ammoBookPdf"></button>
+  </div>
+</div>
+
+<p id="listMsg" class="bad" role="status"></p><details><summary>ЕИК</summary><label class="f" for="eik" data-t="eik"></label><input id="eik" autocomplete="off"><label class="f" for="kindText" data-t="kindText"></label><input id="kindText" autocomplete="off"></details><div id="log"></div><button id="undo" data-t="undo"></button></section>
 
 <div id="floatSaveWrap" class="float-save-wrap hidden">
   <span class="dirty-dot"></span>
@@ -275,6 +301,7 @@ summary:hover{background:#f8fafc;border-color:#94a3b8}
 <div id="cam" hidden><div class="bar"><button class="snap" data-t="snap"></button><button id="close" data-t="close"></button><button class="snap" data-t="snap"></button></div><div id="view"><video id="video" playsinline muted></video><div id="frame"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
 <script src="parse.js"></script>
 <script>
 const T={
