@@ -17,28 +17,30 @@ h1{font-size:1.4rem;color:#0f172a;margin:.6rem 0}
 h2{font-size:1.15rem;margin:1rem 0 .4rem;color:#1e293b;font-weight:700}
 .bar{margin-bottom:.5rem}
 
-/* Header & Controls */
-.top-header{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.5rem .8rem;background:#fff;border:2px solid #cbd5e1;border-radius:.6rem;box-shadow:0 2px 8px rgba(15,23,42,.06);margin-bottom:.8rem}
-.size-picker{display:flex;align-items:center;gap:.5rem}
-.size-label{font-weight:700;font-size:.85rem;color:#475569;text-transform:uppercase;letter-spacing:.03em}
-.size-toggle{display:inline-flex;background:#f1f5f9;border:2px solid #cbd5e1;border-radius:.4rem;padding:2px;gap:2px}
-.size-toggle button{width:2.2rem;min-width:2.2rem;height:2rem;padding:0;border:none;border-radius:.3rem;background:transparent;color:#475569;font-weight:700;font-size:.85rem;box-shadow:none!important;transform:none!important;cursor:pointer;transition:all .15s ease}
-.size-toggle button:hover{background:#e2e8f0;color:#0f172a}
-.size-toggle button[aria-pressed=true]{background:#2563eb;color:#fff;box-shadow:0 2px 4px rgba(37,99,235,.3)!important}
+/* Top Settings Expander */
+.settings-expander{margin-bottom:.8rem;user-select:none}
+.settings-summary{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;padding:.45rem .85rem;background:linear-gradient(to bottom,#fff,#f8fafc);border:2px solid #cbd5e1;border-radius:.6rem;font-weight:700;font-size:.85rem;color:#334155;cursor:pointer;list-style:none;box-shadow:0 2px 4px rgba(15,23,42,.05);transition:all .15s ease;width:fit-content;margin-left:auto}
+.settings-summary::-webkit-details-marker{display:none}
+.settings-summary:hover{background:#fff;border-color:#94a3b8;color:#0f172a;box-shadow:0 2px 6px rgba(15,23,42,.1)}
+.settings-summary .arrow{font-size:.65rem;color:#64748b;transition:transform .2s ease}
+.settings-expander[open] .settings-summary .arrow{transform:rotate(180deg)}
+.settings-icon{font-size:.9rem}
+.settings-flag{display:flex;align-items:center}
+.settings-label{font-weight:700;letter-spacing:.02em}
 
-/* Language Dropdown */
-.lang-dropdown{position:relative;user-select:none}
-.lang-summary{display:flex;align-items:center;gap:.4rem;padding:.4rem .7rem;background:linear-gradient(to bottom,#fff,#f8fafc);border:2px solid #cbd5e1;border-radius:.4rem;font-weight:700;font-size:.9rem;color:#1e293b;cursor:pointer;list-style:none;box-shadow:0 2px 0 #cbd5e1;transition:all .15s ease}
-.lang-summary::-webkit-details-marker{display:none}
-.lang-summary:hover{background:#fff;border-color:#94a3b8}
-.lang-summary .arrow{font-size:.7rem;color:#64748b;transition:transform .2s ease}
-.lang-dropdown[open] .lang-summary .arrow{transform:rotate(180deg)}
-.lang-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:100;min-width:140px;background:#fff;border:2px solid #cbd5e1;border-radius:.5rem;padding:.3rem;box-shadow:0 10px 25px rgba(15,23,42,.15);display:flex;flex-direction:column;gap:.2rem;animation:dropdown-anim .15s cubic-bezier(.16,1,.3,1)}
-@keyframes dropdown-anim{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
-.lang-menu button{display:flex;align-items:center;gap:.6rem;width:100%;padding:.5rem .6rem;border:none;border-radius:.3rem;background:transparent;color:#1e293b;font-weight:600;font-size:.9rem;text-align:left;box-shadow:none!important;transform:none!important}
-.lang-menu button:hover{background:#f1f5f9;color:#2563eb}
-.lang-menu button[aria-pressed=true]{background:#eff6ff;color:#2563eb;font-weight:700}
-.flag-svg{width:1.4rem;height:.95rem;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);flex-shrink:0}
+.settings-content{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.8rem 1.2rem;padding:.8rem 1rem;background:#fff;border:2px solid #cbd5e1;border-radius:.6rem;box-shadow:0 6px 16px rgba(15,23,42,.08);margin-top:.4rem;animation:settings-slide .15s cubic-bezier(.16,1,.3,1)}
+@keyframes settings-slide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+.setting-item{display:flex;align-items:center;gap:.6rem}
+.setting-label{font-weight:700;font-size:.85rem;color:#475569;text-transform:uppercase;letter-spacing:.03em}
+
+.size-toggle,.lang-toggle{display:inline-flex;background:#f1f5f9;border:2px solid #cbd5e1;border-radius:.4rem;padding:2px;gap:2px}
+.size-toggle button,.lang-toggle button{padding:.35rem .65rem;border:none;border-radius:.3rem;background:transparent;color:#475569;font-weight:700;font-size:.85rem;box-shadow:none!important;transform:none!important;cursor:pointer;transition:all .15s ease;display:inline-flex;align-items:center;gap:.35rem}
+.size-toggle button{width:2.2rem;min-width:2.2rem;justify-content:center;padding:0;height:2rem}
+.size-toggle button:hover,.lang-toggle button:hover{background:#e2e8f0;color:#0f172a}
+.size-toggle button[aria-pressed=true],.lang-toggle button[aria-pressed=true]{background:#2563eb;color:#fff;box-shadow:0 2px 4px rgba(37,99,235,.3)!important}
+
+.flag-svg{width:1.3rem;height:.9rem;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);flex-shrink:0}
 
 /* Form inputs vs 3D Buttons */
 select,input,textarea{font:inherit;width:100%;border:2px solid #cbd5e1;border-radius:.5rem;padding:.6rem .8rem;background:#fff;color:#0f172a;box-shadow:inset 0 1px 3px rgba(0,0,0,.05);transition:border-color .15s,box-shadow .15s}
@@ -126,37 +128,42 @@ summary:hover{background:#f8fafc;border-color:#94a3b8}
 </style>
 </head>
 <body>
-<header class="top-header">
-  <div class="size-picker">
-    <span class="size-label" data-t="uiSize">Größe:</span>
-    <div class="size-toggle">
-      <button type="button" data-size="S">S</button>
-      <button type="button" data-size="M" aria-pressed="true">M</button>
-      <button type="button" data-size="L">L</button>
+<details class="settings-expander" id="settingsExpander">
+  <summary class="settings-summary">
+    <span class="settings-icon">⚙️</span>
+    <span class="settings-flag" id="currentFlag"></span>
+    <span class="settings-label" id="settingsLabel">DE · M</span>
+    <span class="arrow">▼</span>
+  </summary>
+  <div class="settings-content">
+    <div class="setting-item">
+      <span class="setting-label" data-t="uiSize">Größe:</span>
+      <div class="size-toggle">
+        <button type="button" data-size="S">S</button>
+        <button type="button" data-size="M" aria-pressed="true">M</button>
+        <button type="button" data-size="L">L</button>
+      </div>
+    </div>
+    <div class="setting-item">
+      <span class="setting-label" data-t="uiLang">Sprache:</span>
+      <div class="lang-toggle">
+        <button type="button" data-l="bg" aria-label="Български">
+          <svg class="flag-svg" viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#fff"/><rect y="1" width="6" height="1" fill="#00966e"/><rect y="2" width="6" height="1" fill="#d62612"/></svg>
+          <span>БГ</span>
+        </button>
+        <button type="button" data-l="de" aria-label="Deutsch">
+          <svg class="flag-svg" viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#000"/><rect y="1" width="6" height="1" fill="#d00"/><rect y="2" width="6" height="1" fill="#fc0"/></svg>
+          <span>DE</span>
+        </button>
+        <button type="button" data-l="en" aria-label="English">
+          <svg class="flag-svg" viewBox="0 0 6 3"><rect width="6" height="3" fill="#012169"/><path d="M0 0L6 3M6 0L0 3" stroke="#fff" stroke-width=".6"/><path d="M3 0V3M0 1.5H6" stroke="#fff" stroke-width="1"/><path d="M3 0V3M0 1.5H6" stroke="#c8102e" stroke-width=".6"/></svg>
+          <span>EN</span>
+        </button>
+      </div>
     </div>
   </div>
-  <details class="lang-dropdown" id="langDropdown">
-    <summary class="lang-summary" id="langSummary">
-      <span id="currentFlag"></span>
-      <span id="currentLangLabel">BG</span>
-      <span class="arrow">▼</span>
-    </summary>
-    <div class="lang-menu">
-      <button type="button" data-l="bg" aria-label="Български">
-        <svg class="flag-svg" viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#fff"/><rect y="1" width="6" height="1" fill="#00966e"/><rect y="2" width="6" height="1" fill="#d62612"/></svg>
-        <span>Български</span>
-      </button>
-      <button type="button" data-l="de" aria-label="Deutsch">
-        <svg class="flag-svg" viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#000"/><rect y="1" width="6" height="1" fill="#d00"/><rect y="2" width="6" height="1" fill="#fc0"/></svg>
-        <span>Deutsch</span>
-      </button>
-      <button type="button" data-l="en" aria-label="English">
-        <svg class="flag-svg" viewBox="0 0 6 3"><rect width="6" height="3" fill="#012169"/><path d="M0 0L6 3M6 0L0 3" stroke="#fff" stroke-width=".6"/><path d="M3 0V3M0 1.5H6" stroke="#fff" stroke-width="1"/><path d="M3 0V3M0 1.5H6" stroke="#c8102e" stroke-width=".6"/></svg>
-        <span>English</span>
-      </button>
-    </div>
-  </details>
-</header>
+</details>
+
 <nav><a href="#kunden" data-t="p_kunden"></a><a href="#schiessen" data-t="p_schiessen"></a><a href="#verkauf" data-t="p_verkauf"></a><a href="#lager" data-t="p_lager"></a><a href="#listen" data-t="p_listen"></a></nav>
 <section id="kunden">
 <label class="f" for="search" data-t="search"></label><input id="search" autocomplete="off"><div id="hits"></div>
@@ -185,9 +192,9 @@ summary:hover{background:#f8fafc;border-color:#94a3b8}
 <script src="parse.js"></script>
 <script>
 const T={
-bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",birth:"Дата на раждане",expiry:"Валидна до",nationality:"Гражданство",sharp:"Острота",reset:"Ново лице (изчисти всичко)",diag:"Диагноза без лични данни",lock:"Заключи полето",blurry:"Снимката изглежда размазана, снимайте отново",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"Номерът е валиден",no:"Проверете номера: контролната цифра не съвпада",uiSize:"Размер:"},
-de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",reset:"Neue Person (alles leeren)",diag:"Diagnose ohne Personendaten",lock:"Feld sperren",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht",uiSize:"Größe:"},
-en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match",uiSize:"Size:"}};
+bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",birth:"Дата на раждане",expiry:"Валидна до",nationality:"Гражданство",sharp:"Острота",reset:"Ново лице (изчисти всичко)",diag:"Диагноза без лични данни",lock:"Заключи полето",blurry:"Снимката изглежда размазана, снимайте отново",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"Номерът е валиден",no:"Проверете номера: контролната цифра не съвпада",uiSize:"Размер:",uiLang:"Език:"},
+de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",reset:"Neue Person (alles leeren)",diag:"Diagnose ohne Personendaten",lock:"Feld sperren",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht",uiSize:"Größe:",uiLang:"Sprache:"},
+en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match",uiSize:"Size:",uiLang:"Language:"}};
 const $=id=>document.getElementById(id);
 let lang="bg",state="",annexWorker,worker,latin,bul,quality,frontText="";
 const FIELDS=["last","first","middle","egn","doc","birth","expiry","nationality","address","permit","permitBy","permitValid","idIssued","idIssuer","permitDate"],locked=new Set();
@@ -202,11 +209,12 @@ function setUiSize(s){
   document.documentElement.setAttribute("data-size",s);
   document.querySelectorAll("[data-size]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.size===s));
   try{localStorage.setItem("ui-size",s)}catch{}
+  if(typeof render==="function")render();
 }
 document.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>setUiSize(b.dataset.size));
 setUiSize(currentSize);
 
-/* Flags & Language Dropdown */
+/* Flags & Language Toggle */
 const FLAGS={
   bg:`<svg class="flag-svg" viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#fff"/><rect y="1" width="6" height="1" fill="#00966e"/><rect y="2" width="6" height="1" fill="#d62612"/></svg>`,
   de:`<svg class="flag-svg" viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#000"/><rect y="1" width="6" height="1" fill="#d00"/><rect y="2" width="6" height="1" fill="#fc0"/></svg>`,
@@ -214,16 +222,10 @@ const FLAGS={
 };
 const LABELS={bg:"БГ",de:"DE",en:"EN"};
 
-document.querySelectorAll(".lang-menu button").forEach(b=>b.onclick=()=>{
+document.querySelectorAll(".lang-toggle button").forEach(b=>b.onclick=()=>{
   lang=b.dataset.l;
   try{localStorage.setItem("lang",lang)}catch{};
-  const dd=$("langDropdown");
-  if(dd)dd.removeAttribute("open");
   render();
-});
-document.addEventListener("click",e=>{
-  const dd=$("langDropdown");
-  if(dd&&!dd.contains(e.target))dd.removeAttribute("open");
 });
 
 for(const k of FIELDS)
@@ -236,9 +238,9 @@ function render(){
   });
   document.documentElement.lang=lang;
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[lang][e.dataset.t]);
-  document.querySelectorAll(".lang-menu button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
+  document.querySelectorAll(".lang-toggle button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
   if($("currentFlag"))$("currentFlag").innerHTML=FLAGS[lang]||FLAGS.bg;
-  if($("currentLangLabel"))$("currentLangLabel").textContent=LABELS[lang]||lang.toUpperCase();
+  if($("settingsLabel"))$("settingsLabel").textContent=`${LABELS[lang]||lang.toUpperCase()} · ${currentSize}`;
   $("status").textContent=state?T[lang][state]:"";
   const v=$("egn").value,ok=validEGN(v)||validLNC(v);
   $("egnMsg").textContent=v?T[lang][ok?"ok":"no"]:"";
