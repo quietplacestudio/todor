@@ -6,6 +6,50 @@ let note="",skipSaved=false;
 const load=()=>{try{return JSON.parse(localStorage.getItem("range-customers"))||[]}catch{return []}};
 const same=(c,egn,doc)=>(egn&&c.egn===egn)||(doc&&c.doc===doc);
 function showNote(k){note=k;const e=$("note");e.dataset.t=k;e.textContent=k?T[lang][k]:"";}
+
+/* Dirty State (Unsaved Changes) Tracking */
+let savedStateStr="";
+let isDirty=false;
+
+function getCustomerSnapshot(){
+  const fieldsData=Object.fromEntries(FIELDS.map(k=>[k,$(k)?.value?.trim()||""]));
+  const weaponsData=(typeof weapons!=="undefined"?weapons:[]).map(w=>({short:!!w.short,make:(w.make||"").trim(),caliber:(w.caliber||"").trim(),serial:(w.serial||"").trim()}));
+  const lockedData=[...(typeof locked!=="undefined"?locked:[])].sort();
+  return JSON.stringify({fields:fieldsData,weapons:weaponsData,locked:lockedData});
+}
+
+function snapshotSavedState(){
+  savedStateStr=getCustomerSnapshot();
+  updateDirtyState(false);
+}
+
+function updateDirtyState(forceState){
+  if(typeof forceState==="boolean"){
+    isDirty=forceState;
+  }else{
+    const current=getCustomerSnapshot();
+    const emptySnap=JSON.stringify({
+      fields:Object.fromEntries(FIELDS.map(k=>[k,""])),
+      weapons:[],
+      locked:[]
+    });
+    isDirty=(current!==savedStateStr)&&(current!==emptySnap||savedStateStr!==emptySnap);
+  }
+
+  const saveBtn=$("save");
+  const floatWrap=$("floatSaveWrap");
+  const floatBtn=$("floatSave");
+
+  if(saveBtn){
+    saveBtn.classList.toggle("dirty",isDirty);
+  }
+  if(floatWrap&&floatBtn){
+    const isKundenTab=!$("kunden")?.hidden;
+    floatWrap.classList.toggle("hidden",!isDirty||!isKundenTab);
+    floatBtn.textContent=saveBtn?.textContent||(T[lang]?.save||"Save");
+  }
+}
+
 // gespeicherte (geprueft) Werte gelten; neue Ausweisdaten aus dem Scan bleiben
 function fill(c,scanned){
   if(!scanned)locked.clear();
@@ -16,7 +60,9 @@ function fill(c,scanned){
   if(!scanned||!weapons.length){weapons=(c.weapons||[]).map(w=>({...w}));drawWeapons();}
   (c.locked||[]).forEach(k=>locked.add(k));
   showNote("known");Object.assign(T.bg,{reset:"Нов клиент"});Object.assign(T.de,{reset:"Neuer Kunde"});Object.assign(T.en,{reset:"New customer"});
-render();
+  render();
+  if(!scanned)snapshotSavedState();
+  else updateDirtyState();
 }
 function lookup(){
   if(skipSaved)return;
@@ -29,7 +75,7 @@ $("save").onclick=()=>{
   if(!c.egn&&!c.doc)return showNote("need");
   const all=load(),i=all.findIndex(o=>same(o,c.egn,c.doc));
   i<0?all.push(c):all[i]=c;
-  try{localStorage.setItem("range-customers",JSON.stringify(all));skipSaved=false;showNote("saved")}catch(e){console.error(e);showNote("fail")}
+  try{localStorage.setItem("range-customers",JSON.stringify(all));skipSaved=false;showNote("saved");snapshotSavedState();}catch(e){console.error(e);showNote("fail")}
 };
 $("search").oninput=()=>{
   const q=$("search").value.trim().toLowerCase(),box=$("hits");box.textContent="";
@@ -41,8 +87,19 @@ $("search").oninput=()=>{
     box.append(b);
   }
 };
-$("reset").addEventListener("click",()=>{skipSaved=false;showNote("");$("search").value="";$("hits").textContent=""});
+$("reset").addEventListener("click",()=>{skipSaved=false;showNote("");$("search").value="";$("hits").textContent="";snapshotSavedState();});
 for(const [id,s] of [["fileF","front"],["fileB","back"],["permitF","permit"],["annexF","annex"]])
   $(id).onchange=e=>{const f=e.target.files[0];e.target.value="";if(f&&!$("front").disabled)read(s,f)};
 Object.assign(T.bg,{reset:"Нов клиент"});Object.assign(T.de,{reset:"Neuer Kunde"});Object.assign(T.en,{reset:"New customer"});
+
+FIELDS.forEach(k=>{
+  const el=$(k);
+  if(el){
+    el.addEventListener("input",()=>updateDirtyState());
+    el.addEventListener("change",()=>updateDirtyState());
+  }
+});
+if($("floatSave"))$("floatSave").onclick=()=>$("save")?.click();
+
 render();
+snapshotSavedState();

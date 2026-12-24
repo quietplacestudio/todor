@@ -1,41 +1,163 @@
 <!doctype html>
-<html lang="bg" translate="no">
+<html lang="bg" translate="no" data-size="M">
 <head>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ausweis-Test</title>
 <style>
-:root{color-scheme:light}
+:root{color-scheme:light;font-size:16px}
+:root[data-size="S"]{font-size:13.5px}
+:root[data-size="M"]{font-size:16px}
+:root[data-size="L"]{font-size:19px}
+
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:42rem;padding:1rem;font:1.1rem/1.35 system-ui,sans-serif;background:#fff;color:#000}
-h1{font-size:1.3em}h2{font-size:1.1em;margin:.8rem 0 .3rem}.bar{margin-bottom:.4rem}.photo-row .file{background:#06367a;color:#fff;font-weight:700}select{font:inherit;width:100%;padding:.5rem;border:3px solid #000}
-button,.photo,input,textarea{font:inherit;width:100%;border:3px solid #000;border-radius:.4rem;padding:.7rem;background:#fff;color:#000}
-.photo{display:block;text-align:center;background:#06367a;color:#fff;font-weight:700;margin:.8rem 0;cursor:pointer;padding:1.4rem}
+body{margin:0 auto;max-width:44rem;padding:1rem;font:1rem/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f1f5f9;color:#0f172a}
+h1{font-size:1.4rem;color:#0f172a;margin:.6rem 0}
+h2{font-size:1.15rem;margin:1rem 0 .4rem;color:#1e293b;font-weight:700}
+.bar{margin-bottom:.5rem}
+
+/* Header & Controls */
+.top-header{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.5rem .8rem;background:#fff;border:2px solid #cbd5e1;border-radius:.6rem;box-shadow:0 2px 8px rgba(15,23,42,.06);margin-bottom:.8rem}
+.size-picker{display:flex;align-items:center;gap:.5rem}
+.size-label{font-weight:700;font-size:.85rem;color:#475569;text-transform:uppercase;letter-spacing:.03em}
+.size-toggle{display:inline-flex;background:#f1f5f9;border:2px solid #cbd5e1;border-radius:.4rem;padding:2px;gap:2px}
+.size-toggle button{width:2.2rem;min-width:2.2rem;height:2rem;padding:0;border:none;border-radius:.3rem;background:transparent;color:#475569;font-weight:700;font-size:.85rem;box-shadow:none!important;transform:none!important;cursor:pointer;transition:all .15s ease}
+.size-toggle button:hover{background:#e2e8f0;color:#0f172a}
+.size-toggle button[aria-pressed=true]{background:#2563eb;color:#fff;box-shadow:0 2px 4px rgba(37,99,235,.3)!important}
+
+/* Language Dropdown */
+.lang-dropdown{position:relative;user-select:none}
+.lang-summary{display:flex;align-items:center;gap:.4rem;padding:.4rem .7rem;background:linear-gradient(to bottom,#fff,#f8fafc);border:2px solid #cbd5e1;border-radius:.4rem;font-weight:700;font-size:.9rem;color:#1e293b;cursor:pointer;list-style:none;box-shadow:0 2px 0 #cbd5e1;transition:all .15s ease}
+.lang-summary::-webkit-details-marker{display:none}
+.lang-summary:hover{background:#fff;border-color:#94a3b8}
+.lang-summary .arrow{font-size:.7rem;color:#64748b;transition:transform .2s ease}
+.lang-dropdown[open] .lang-summary .arrow{transform:rotate(180deg)}
+.lang-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:100;min-width:140px;background:#fff;border:2px solid #cbd5e1;border-radius:.5rem;padding:.3rem;box-shadow:0 10px 25px rgba(15,23,42,.15);display:flex;flex-direction:column;gap:.2rem;animation:dropdown-anim .15s cubic-bezier(.16,1,.3,1)}
+@keyframes dropdown-anim{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.lang-menu button{display:flex;align-items:center;gap:.6rem;width:100%;padding:.5rem .6rem;border:none;border-radius:.3rem;background:transparent;color:#1e293b;font-weight:600;font-size:.9rem;text-align:left;box-shadow:none!important;transform:none!important}
+.lang-menu button:hover{background:#f1f5f9;color:#2563eb}
+.lang-menu button[aria-pressed=true]{background:#eff6ff;color:#2563eb;font-weight:700}
+.flag-svg{width:1.4rem;height:.95rem;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);flex-shrink:0}
+
+/* Form inputs vs 3D Buttons */
+select,input,textarea{font:inherit;width:100%;border:2px solid #cbd5e1;border-radius:.5rem;padding:.6rem .8rem;background:#fff;color:#0f172a;box-shadow:inset 0 1px 3px rgba(0,0,0,.05);transition:border-color .15s,box-shadow .15s}
+select:focus,input:focus,textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+input[readonly]{background:#e6f4ea;border-color:#a7f3d0;color:#065f46;font-weight:600}
+
+/* 3D Button Base Style */
+button,.file,.photo{font:inherit;font-weight:600;width:100%;border:2px solid #1e293b;border-radius:.5rem;padding:.65rem 1rem;background:linear-gradient(to bottom,#334155,#1e293b);color:#fff;cursor:pointer;box-shadow:0 4px 0 #0f172a,0 4px 8px rgba(0,0,0,.12);transform:translateY(0);transition:all .1s ease;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-align:center;user-select:none}
+button:hover,.file:hover,.photo:hover{background:linear-gradient(to bottom,#475569,#334155);box-shadow:0 4px 0 #0f172a,0 6px 12px rgba(0,0,0,.18)}
+button:active,.file:active,.photo:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #0f172a!important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+
+/* Specific 3D Action Buttons */
+.photo-row .file{background:linear-gradient(to bottom,#1e40af,#1e3a8a);border-color:#172554;box-shadow:0 4px 0 #172554,0 4px 8px rgba(30,58,138,.25);font-weight:700}
+.photo-row .file:hover{background:linear-gradient(to bottom,#2563eb,#1e40af)}
+.photo-row .file:active{box-shadow:0 1px 0 #172554!important}
+
+#save,#enter,#sell,#addIn,#addOwn,#police,#rangeBook,#ammoBook,#addWeapon{background:linear-gradient(to bottom,#2563eb,#1d4ed8);border-color:#1e40af;box-shadow:0 4px 0 #1e3a8a,0 4px 10px rgba(37,99,235,.25)}
+#save:hover,#enter:hover,#sell:hover,#addIn:hover,#addOwn:hover,#police:hover,#rangeBook:hover,#ammoBook:hover,#addWeapon:hover{background:linear-gradient(to bottom,#3b82f6,#2563eb)}
+#save:active,#enter:active,#sell:active,#addIn:active,#addOwn:active,#police:active,#rangeBook:active,#ammoBook:active,#addWeapon:active{box-shadow:0 1px 0 #1e3a8a!important}
+
+#reset{background:linear-gradient(to bottom,#64748b,#475569);border-color:#334155;box-shadow:0 4px 0 #1e293b}
+#reset:hover{background:linear-gradient(to bottom,#94a3b8,#64748b)}
+
+/* Highlight Save Button on Unsaved Changes */
+#save.dirty,button.dirty-save-btn{background:linear-gradient(to bottom,#16a34a,#15803d)!important;border-color:#14532d!important;color:#fff!important;box-shadow:0 4px 0 #14532d,0 0 16px rgba(22,163,74,.5)!important;animation:pulse-save 2s infinite alternate}
+#save.dirty:hover,button.dirty-save-btn:hover{background:linear-gradient(to bottom,#22c55e,#16a34a)!important;box-shadow:0 4px 0 #14532d,0 0 22px rgba(34,197,94,.8)!important}
+#save.dirty:active,button.dirty-save-btn:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #14532d!important}
+
+@keyframes pulse-save{0%{box-shadow:0 4px 0 #14532d,0 0 8px rgba(22,163,74,.4)}100%{box-shadow:0 4px 0 #14532d,0 0 22px rgba(34,197,94,.85)}}
+
+/* Floating Save Bar */
+.float-save-wrap{position:fixed;bottom:1.2rem;right:1.2rem;z-index:1000;display:flex;align-items:center;gap:.6rem;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);padding:.5rem .9rem;border-radius:2rem;border:2px solid #16a34a;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:float-slide-up .3s cubic-bezier(.16,1,.3,1)}
+.float-save-wrap.hidden{display:none!important}
+.float-save-wrap button{border-radius:1.5rem;padding:.6rem 1.4rem;font-size:1rem;white-space:nowrap;width:auto}
+.float-save-wrap .dirty-dot{width:10px;height:10px;background-color:#22c55e;border-radius:50%;display:inline-block;animation:blink 1.2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.8)}}
+@keyframes float-slide-up{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* Field lock buttons */
+[data-lock]{width:3rem!important;min-width:3rem!important;padding:.4rem!important;background:linear-gradient(to bottom,#fff,#f1f5f9);color:#1e293b;border:2px solid #cbd5e1;box-shadow:0 3px 0 #cbd5e1}
+[data-lock]:hover{background:#fff;border-color:#94a3b8}
+[data-lock][aria-pressed=true]{background:linear-gradient(to bottom,#f59e0b,#d97706);color:#fff;border-color:#b45309;box-shadow:0 3px 0 #78350f}
+
+/* Photos & Camera */
+.photo{display:block;text-align:center;background:linear-gradient(to bottom,#1e40af,#1e3a8a);color:#fff;font-weight:700;margin:.8rem 0;cursor:pointer;padding:1.4rem;border-color:#172554;box-shadow:0 4px 0 #172554}
 .photo input{position:absolute;opacity:0;width:1px;height:1px}
-.photo:focus-within,button:focus-visible,input:focus{outline:5px solid #e69500}
-.langs{display:flex;gap:.5rem;justify-content:flex-end}.langs button{width:3.4rem;padding:.2rem}.langs svg{display:block;width:100%}.langs [aria-pressed=true]{outline:4px solid #e69500}
-[aria-pressed=true]{background:#000;color:#fff}
-label.f{display:block;margin-top:1rem;font-weight:700}
-.bad{color:#a40000;font-weight:700}.good{color:#075e1c;font-weight:700}
-pre{white-space:pre-wrap;border:2px solid #000;padding:.6rem}
+
+label.f{display:block;margin-top:1rem;font-weight:700;color:#1e293b}
+.bad{color:#b91c1c;font-weight:700;background:#fee2e2;padding:.3rem .6rem;border-radius:.4rem;display:inline-block}
+.good{color:#15803d;font-weight:700;background:#dcfce7;padding:.3rem .6rem;border-radius:.4rem;display:inline-block}
+pre{white-space:pre-wrap;border:2px solid #cbd5e1;background:#f8fafc;padding:.6rem;border-radius:.5rem}
 [hidden]{display:none!important}
-#cam{position:fixed;inset:0;background:#000;overflow:auto;padding:.6rem;z-index:2}
+
+#cam{position:fixed;inset:0;background:#000;overflow:auto;padding:.6rem;z-index:2000}
 #view{position:relative}#view video{display:block;width:100%}
 #frame{position:absolute;left:3%;width:94%;top:50%;transform:translateY(-50%);aspect-ratio:1.585;border:4px solid #ffd400;border-radius:4%}
-.row{display:flex;gap:.4rem}.row button{width:auto;min-width:4rem}fieldset{margin:.6rem 0;border:3px solid #000}fieldset input[type=checkbox]{width:1.6rem;height:1.6rem;margin-right:.5rem}fieldset label{display:block}
-input[readonly]{background:#d8f5de}
+
+.row{display:flex;gap:.4rem;align-items:center}.row button{width:auto;min-width:3.5rem}
+fieldset{margin:.8rem 0;border:2px solid #cbd5e1;border-radius:.6rem;background:#f8fafc;padding:.8rem}
+fieldset input[type=checkbox]{width:1.4rem;height:1.4rem;margin-right:.5rem;accent-color:#2563eb}
+fieldset label{display:block;margin-bottom:.4rem;font-weight:600;color:#334155}
+
 .bar{display:flex;gap:.5rem;margin-bottom:.6rem}#cam button{font-weight:700;font-size:1rem;padding:.4rem}
-.file{flex:1;border:3px solid #000;border-radius:.4rem;padding:.5rem;text-align:center;cursor:pointer}
+.file{flex:1;text-align:center;cursor:pointer}
 .sig-wrap{position:relative;margin:.4rem 0 .8rem}
-.sig-pad{display:block;width:100%;height:140px;border:3px solid #000;border-radius:.4rem;background:#fff;touch-action:none;cursor:crosshair}
-.sig-clear{position:absolute;top:6px;right:6px;width:auto;min-width:auto;padding:.2rem .6rem;font-size:.9rem;background:#eee;border:2px solid #000;border-radius:.3rem;cursor:pointer}
-#shot{width:100%;border:2px solid #000}
-nav{display:flex;flex-wrap:wrap;gap:.3rem;margin:.6rem 0}nav a{flex:1;text-align:center;border:3px solid #000;border-radius:.4rem;padding:.4rem;color:#000;text-decoration:none}nav a.on{background:#000;color:#fff}summary{font-weight:700;border:3px solid #000;border-radius:.4rem;padding:.5rem;margin:.5rem 0;cursor:pointer}.who{font-weight:700;font-size:1.2em}#log p{border-bottom:2px solid #000;padding:.3rem 0}
+.sig-pad{display:block;width:100%;height:140px;border:2px solid #cbd5e1;border-radius:.5rem;background:#fff;touch-action:none;cursor:crosshair;box-shadow:inset 0 1px 4px rgba(0,0,0,.05)}
+.sig-clear{position:absolute;top:6px;right:6px;width:auto;min-width:auto;padding:.2rem .6rem;font-size:.85rem;background:linear-gradient(to bottom,#dc2626,#b91c1c);border:2px solid #7f1d1d;color:#fff;border-radius:.4rem;box-shadow:0 3px 0 #7f1d1d;cursor:pointer}
+
+#shot{width:100%;border:2px solid #cbd5e1;border-radius:.5rem}
+
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0 1.2rem;background:#e2e8f0;padding:.4rem;border-radius:.6rem;border:2px solid #cbd5e1}
+nav a{flex:1;text-align:center;border:2px solid #94a3b8;border-radius:.4rem;padding:.55rem .5rem;color:#334155;font-weight:700;text-decoration:none;background:linear-gradient(to bottom,#fff,#f1f5f9);box-shadow:0 3px 0 #94a3b8;transform:translateY(0);transition:all .1s}
+nav a:hover{background:#fff;color:#0f172a}
+nav a:active{transform:translateY(2px)!important;box-shadow:0 1px 0 #94a3b8!important}
+nav a.on{background:linear-gradient(to bottom,#2563eb,#1d4ed8);color:#fff;border-color:#1e40af;box-shadow:0 3px 0 #1e3a8a}
+
+summary{font-weight:700;border:2px solid #cbd5e1;border-radius:.5rem;padding:.65rem .9rem;margin:.5rem 0;cursor:pointer;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.04);color:#1e293b}
+summary:hover{background:#f8fafc;border-color:#94a3b8}
+.who{font-weight:700;font-size:1.2em;color:#1e40af;background:#dbeafe;padding:.4rem .8rem;border-radius:.4rem;border-left:4px solid #2563eb}
+#log p{border-bottom:1px solid #cbd5e1;padding:.4rem 0}
+#hits{display:flex;flex-direction:column;gap:.3rem;margin-top:.4rem}
+#hits button{background:#fff;color:#1e293b;border:2px solid #cbd5e1;border-radius:.4rem;text-align:left;box-shadow:0 3px 0 #cbd5e1;padding:.5rem .8rem;font-weight:600}
+#hits button:hover{background:#eff6ff;border-color:#3b82f6;color:#1d4ed8}
 </style>
 </head>
 <body>
-<div class="langs"><button data-l="bg" aria-label="Български" title="Български"><svg viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#fff"/><rect y="1" width="6" height="1" fill="#00966e"/><rect y="2" width="6" height="1" fill="#d62612"/></svg></button><button data-l="de" aria-label="Deutsch" title="Deutsch"><svg viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#000"/><rect y="1" width="6" height="1" fill="#d00"/><rect y="2" width="6" height="1" fill="#fc0"/></svg></button><button data-l="en" aria-label="English" title="English"><svg viewBox="0 0 6 3"><rect width="6" height="3" fill="#012169"/><path d="M0 0L6 3M6 0L0 3" stroke="#fff" stroke-width=".6"/><path d="M3 0V3M0 1.5H6" stroke="#fff" stroke-width="1"/><path d="M3 0V3M0 1.5H6" stroke="#c8102e" stroke-width=".6"/></svg></button></div><nav><a href="#kunden" data-t="p_kunden"></a><a href="#schiessen" data-t="p_schiessen"></a><a href="#verkauf" data-t="p_verkauf"></a><a href="#lager" data-t="p_lager"></a><a href="#listen" data-t="p_listen"></a></nav>
+<header class="top-header">
+  <div class="size-picker">
+    <span class="size-label" data-t="uiSize">Größe:</span>
+    <div class="size-toggle">
+      <button type="button" data-size="S">S</button>
+      <button type="button" data-size="M" aria-pressed="true">M</button>
+      <button type="button" data-size="L">L</button>
+    </div>
+  </div>
+  <details class="lang-dropdown" id="langDropdown">
+    <summary class="lang-summary" id="langSummary">
+      <span id="currentFlag"></span>
+      <span id="currentLangLabel">BG</span>
+      <span class="arrow">▼</span>
+    </summary>
+    <div class="lang-menu">
+      <button type="button" data-l="bg" aria-label="Български">
+        <svg class="flag-svg" viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#fff"/><rect y="1" width="6" height="1" fill="#00966e"/><rect y="2" width="6" height="1" fill="#d62612"/></svg>
+        <span>Български</span>
+      </button>
+      <button type="button" data-l="de" aria-label="Deutsch">
+        <svg class="flag-svg" viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#000"/><rect y="1" width="6" height="1" fill="#d00"/><rect y="2" width="6" height="1" fill="#fc0"/></svg>
+        <span>Deutsch</span>
+      </button>
+      <button type="button" data-l="en" aria-label="English">
+        <svg class="flag-svg" viewBox="0 0 6 3"><rect width="6" height="3" fill="#012169"/><path d="M0 0L6 3M6 0L0 3" stroke="#fff" stroke-width=".6"/><path d="M3 0V3M0 1.5H6" stroke="#fff" stroke-width="1"/><path d="M3 0V3M0 1.5H6" stroke="#c8102e" stroke-width=".6"/></svg>
+        <span>English</span>
+      </button>
+    </div>
+  </details>
+</header>
+<nav><a href="#kunden" data-t="p_kunden"></a><a href="#schiessen" data-t="p_schiessen"></a><a href="#verkauf" data-t="p_verkauf"></a><a href="#lager" data-t="p_lager"></a><a href="#listen" data-t="p_listen"></a></nav>
 <section id="kunden">
 <label class="f" for="search" data-t="search"></label><input id="search" autocomplete="off"><div id="hits"></div>
 <button id="reset" data-t="reset"></button>
@@ -51,22 +173,62 @@ nav{display:flex;flex-wrap:wrap;gap:.3rem;margin:.6rem 0}nav a{flex:1;text-align
 <details><summary data-t="own"></summary><div id="ownList"></div><label class="f" for="oMake" data-t="make"></label><input id="oMake" autocomplete="off"><label class="f" for="oCal" data-t="caliber"></label><select id="oCal"></select><label class="f" for="oSerial" data-t="serial"></label><input id="oSerial" autocomplete="off"><label><input type="checkbox" id="oShort" checked> <span data-t="short"></span></label><button id="addOwn" data-t="addOwn"></button></details>
 <details><summary data-t="calList"></summary><textarea id="cals" rows="10"></textarea></details></section>
 <section id="listen"><label class="f" for="month" data-t="month"></label><input id="month" autocomplete="off" type="month"><button id="police" data-t="police"></button><button id="rangeBook" data-t="rangeBook"></button><button id="ammoBook" data-t="ammoBook"></button><p id="listMsg" class="bad" role="status"></p><details><summary>ЕИК</summary><label class="f" for="eik" data-t="eik"></label><input id="eik" autocomplete="off"><label class="f" for="kindText" data-t="kindText"></label><input id="kindText" autocomplete="off"></details><div id="log"></div><button id="undo" data-t="undo"></button></section>
+
+<div id="floatSaveWrap" class="float-save-wrap hidden">
+  <span class="dirty-dot"></span>
+  <button type="button" id="floatSave" class="dirty-save-btn" data-t="save"></button>
+</div>
+
 <div id="cam" hidden><div class="bar"><button class="snap" data-t="snap"></button><button id="close" data-t="close"></button><button class="snap" data-t="snap"></button></div><div id="view"><video id="video" playsinline muted></video><div id="frame"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="parse.js"></script>
 <script>
 const T={
-bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",birth:"Дата на раждане",expiry:"Валидна до",nationality:"Гражданство",sharp:"Острота",reset:"Ново лице (изчисти всичко)",diag:"Диагноза без лични данни",lock:"Заключи полето",blurry:"Снимката изглежда размазана, снимайте отново",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"Номерът е валиден",no:"Проверете номера: контролната цифра не съвпада"},
-de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",reset:"Neue Person (alles leeren)",diag:"Diagnose ohne Personendaten",lock:"Feld sperren",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht"},
-en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match"}};
+bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",birth:"Дата на раждане",expiry:"Валидна до",nationality:"Гражданство",sharp:"Острота",reset:"Ново лице (изчисти всичко)",diag:"Диагноза без лични данни",lock:"Заключи полето",blurry:"Снимката изглежда размазана, снимайте отново",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"Номерът е валиден",no:"Проверете номера: контролната цифра не съвпада",uiSize:"Размер:"},
+de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",reset:"Neue Person (alles leeren)",diag:"Diagnose ohne Personendaten",lock:"Feld sperren",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht",uiSize:"Größe:"},
+en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match",uiSize:"Size:"}};
 const $=id=>document.getElementById(id);
 let lang="bg",state="",annexWorker,worker,latin,bul,quality,frontText="";
 const FIELDS=["last","first","middle","egn","doc","birth","expiry","nationality","address","permit","permitBy","permitValid","idIssued","idIssuer","permitDate"],locked=new Set();
 const set=(k,v)=>{if(!locked.has(k))$(k).value=v};
 try{const l=localStorage.getItem("lang");if(["bg","de","en"].includes(l))lang=l}catch{}
+
+/* Size Control */
+let currentSize="M";
+try{const s=localStorage.getItem("ui-size");if(["S","M","L"].includes(s))currentSize=s}catch{}
+function setUiSize(s){
+  currentSize=s;
+  document.documentElement.setAttribute("data-size",s);
+  document.querySelectorAll("[data-size]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.size===s));
+  try{localStorage.setItem("ui-size",s)}catch{}
+}
+document.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>setUiSize(b.dataset.size));
+setUiSize(currentSize);
+
+/* Flags & Language Dropdown */
+const FLAGS={
+  bg:`<svg class="flag-svg" viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#fff"/><rect y="1" width="6" height="1" fill="#00966e"/><rect y="2" width="6" height="1" fill="#d62612"/></svg>`,
+  de:`<svg class="flag-svg" viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#000"/><rect y="1" width="6" height="1" fill="#d00"/><rect y="2" width="6" height="1" fill="#fc0"/></svg>`,
+  en:`<svg class="flag-svg" viewBox="0 0 6 3"><rect width="6" height="3" fill="#012169"/><path d="M0 0L6 3M6 0L0 3" stroke="#fff" stroke-width=".6"/><path d="M3 0V3M0 1.5H6" stroke="#fff" stroke-width="1"/><path d="M3 0V3M0 1.5H6" stroke="#c8102e" stroke-width=".6"/></svg>`
+};
+const LABELS={bg:"БГ",de:"DE",en:"EN"};
+
+document.querySelectorAll(".lang-menu button").forEach(b=>b.onclick=()=>{
+  lang=b.dataset.l;
+  try{localStorage.setItem("lang",lang)}catch{};
+  const dd=$("langDropdown");
+  if(dd)dd.removeAttribute("open");
+  render();
+});
+document.addEventListener("click",e=>{
+  const dd=$("langDropdown");
+  if(dd&&!dd.contains(e.target))dd.removeAttribute("open");
+});
+
 for(const k of FIELDS)
   $("fields").insertAdjacentHTML("beforeend",`<label class="f" for="${k}" data-t="${k}"></label><div class="row"><input id="${k}" autocomplete="off"><button data-lock="${k}" aria-pressed="false">🔓</button></div>`);
+
 function render(){
   document.querySelectorAll("[data-lock]").forEach(b=>{
     const on=locked.has(b.dataset.lock);$(b.dataset.lock).readOnly=on;
@@ -74,7 +236,9 @@ function render(){
   });
   document.documentElement.lang=lang;
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[lang][e.dataset.t]);
-  document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
+  document.querySelectorAll(".lang-menu button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
+  if($("currentFlag"))$("currentFlag").innerHTML=FLAGS[lang]||FLAGS.bg;
+  if($("currentLangLabel"))$("currentLangLabel").textContent=LABELS[lang]||lang.toUpperCase();
   $("status").textContent=state?T[lang][state]:"";
   const v=$("egn").value,ok=validEGN(v)||validLNC(v);
   $("egnMsg").textContent=v?T[lang][ok?"ok":"no"]:"";
@@ -90,6 +254,7 @@ function render(){
   const q=quality,low=q&&q.sharp<SHARP_MIN;
   $("quality").textContent=q?`${q.w}×${q.h} px · ${T[lang].sharp}: ${q.sharp}${low?" · "+T[lang].blurry:""}`:"";
   $("quality").className=low?"bad":"";
+  if(typeof updateDirtyState==="function")updateDirtyState();
 }
 // Schaerfe = Streuung der Kantenstaerke (Laplace). Schwelle ist geschaetzt, am Handy anpassen.
 const SHARP_MIN=100;
@@ -205,7 +370,6 @@ $("reset").onclick=()=>{
   for(const k of FIELDS)$(k).value="";
   $("raw").textContent=$("anon").textContent="";$("shot").width=0;$("shot").hidden=true;render();
 };
-document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem("lang",lang)}catch{};render()});
 render();
 </script>
 <script src="db.js"></script>
