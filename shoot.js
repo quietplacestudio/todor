@@ -1,6 +1,6 @@
-Object.assign(T.bg,{shoot:"Стрелба",scan:"Сканиране",cust:"Данни за клиента",nobody:"Няма избран клиент",p_kunden:"Клиенти",p_schiessen:"Стрелбище",p_verkauf:"Продажба",p_lager:"Склад",p_listen:"Списъци",sell:"Продажба",weapon:"Оръжие",rounds:"Брой патрони",enter:"Впиши",stock:"Наличност",police:"Списък за полицията (CSV)",undo:"Отмени последния запис",done2:"Вписано",miss:"Липсва име, оръжие или брой",redo:"Изчисти и прочети от по-добър източник",permitDate:"Разрешението е от дата",idG:"Лична карта",permG:"Разрешение",sigShooter:"Подпис на стрелеца",sigStaff:"Подпис на инструктора / служителя",sigBuyer:"Подпис на купувача",sigSeller:"Подпис на продавача",clearSig:"Изчисти"});
-Object.assign(T.de,{shoot:"Schießen",scan:"Scannen",cust:"Kundendaten",nobody:"Kein Kunde gewählt",p_kunden:"Kunden",p_schiessen:"Schießstand",p_verkauf:"Verkauf",p_lager:"Lager",p_listen:"Listen",sell:"Verkaufen",weapon:"Waffe",rounds:"Patronen",enter:"Eintragen",stock:"Lagerbestand",police:"Polizeiliste (CSV)",undo:"Letzten Eintrag zurücknehmen",done2:"Eingetragen",miss:"Name, Waffe oder Anzahl fehlt",redo:"Leeren und aus besserer Quelle neu lesen",permitDate:"Genehmigung vom",idG:"Personalausweis",permG:"Genehmigung",sigShooter:"Unterschrift Schütze",sigStaff:"Unterschrift Aufsicht / Mitarbeiter",sigBuyer:"Unterschrift Käufer",sigSeller:"Unterschrift Verkäufer",clearSig:"Löschen"});
-Object.assign(T.en,{shoot:"Shooting",scan:"Scan",cust:"Customer data",nobody:"No customer selected",p_kunden:"Customers",p_schiessen:"Range",p_verkauf:"Sales",p_lager:"Stock",p_listen:"Lists",sell:"Sell",weapon:"Weapon",rounds:"Rounds",enter:"Enter",stock:"Stock",police:"Police list (CSV)",undo:"Undo last entry",done2:"Entered",miss:"Name, weapon or number missing",redo:"Clear and re-read from a better source",permitDate:"Permit dated",idG:"ID card",permG:"Permit",sigShooter:"Shooter signature",sigStaff:"Instructor / staff signature",sigBuyer:"Buyer signature",sigSeller:"Seller signature",clearSig:"Clear"});
+Object.assign(T.bg,{shoot:"Стрелба",scan:"Сканиране",cust:"Данни за клиента",nobody:"Няма избран клиент",p_kunden:"Клиенти",p_schiessen:"Стрелбище",p_verkauf:"Продажба",p_lager:"Склад",p_listen:"Списъци",sell:"Продажба",weapon:"Оръжие",rounds:"Брой патрони",enter:"Впиши",stock:"Наличност",police:"Списък за полицията (CSV)",undo:"Отмени последния запис",done2:"Вписано",miss:"Липсва име, оръжие или брой",redo:"Изчисти и прочети от по-добър източник",permitDate:"Разрешението е от дата",idG:"Лична карта",permG:"Разрешение",sigShooter:"Подпис на стрелеца",sigStaff:"Подпис на инструктора / служителя",sigBuyer:"Подпис на купувача",sigSeller:"Подпис на продавача",clearSig:"Изчисти",expandSig:"⛶ Цял екран",shrinkSig:"✓ Готово"});
+Object.assign(T.de,{shoot:"Schießen",scan:"Scannen",cust:"Kundendaten",nobody:"Kein Kunde gewählt",p_kunden:"Kunden",p_schiessen:"Schießstand",p_verkauf:"Verkauf",p_lager:"Lager",p_listen:"Listen",sell:"Verkaufen",weapon:"Waffe",rounds:"Patronen",enter:"Eintragen",stock:"Lagerbestand",police:"Polizeiliste (CSV)",undo:"Letzten Eintrag zurücknehmen",done2:"Eingetragen",miss:"Name, Waffe oder Anzahl fehlt",redo:"Leeren und aus besserer Quelle neu lesen",permitDate:"Genehmigung vom",idG:"Personalausweis",permG:"Genehmigung",sigShooter:"Unterschrift Schütze",sigStaff:"Unterschrift Aufsicht / Mitarbeiter",sigBuyer:"Unterschrift Käufer",sigSeller:"Unterschrift Verkäufer",clearSig:"Löschen",expandSig:"⛶ Vollbild",shrinkSig:"✓ Fertig"});
+Object.assign(T.en,{shoot:"Shooting",scan:"Scan",cust:"Customer data",nobody:"No customer selected",p_kunden:"Customers",p_schiessen:"Range",p_verkauf:"Sales",p_lager:"Stock",p_listen:"Lists",sell:"Sell",weapon:"Weapon",rounds:"Rounds",enter:"Enter",stock:"Stock",police:"Police list (CSV)",undo:"Undo last entry",done2:"Entered",miss:"Name, weapon or number missing",redo:"Clear and re-read from a better source",permitDate:"Permit dated",idG:"ID card",permG:"Permit",sigShooter:"Shooter signature",sigStaff:"Instructor / staff signature",sigBuyer:"Buyer signature",sigSeller:"Seller signature",clearSig:"Clear",expandSig:"⛶ Fullscreen",shrinkSig:"✓ Done"});
 const TX={
 bg:{own:"Оръжия на стрелбището",arrival:"Приход на боеприпаси",date:"Дата",supplier:"Доставчик",inPermit:"№ на разрешение за доставка",office:"РУ / служба",addIn:"Впиши прихода",addOwn:"Добави оръжие",calList:"Списък с калибри (по един на ред)",month:"Месец",rangeBook:"Дневник на стрелбището (CSV)",ammoBook:"Книга за боеприпаси (CSV)",eik:"ЕИК на фирмата",kindText:"Текст за вид оръжие",unknown:"не е в списъка",police:"Отчет за полицията (Excel)",gaps:"Изтеглено, но липсват данни в записи №"},
 de:{own:"Leihwaffen des Schießstands",arrival:"Zugang Munition",date:"Datum",supplier:"Lieferant",inPermit:"Genehmigung der Lieferung",office:"Dienststelle",addIn:"Zugang eintragen",addOwn:"Waffe hinzufügen",calList:"Kaliberliste (eins pro Zeile)",month:"Monat",rangeBook:"Schießstandbuch (CSV)",ammoBook:"Munitionsbuch (CSV)",eik:"Firmennummer (ЕИК)",kindText:"Text zur Waffenart",unknown:"nicht in der Liste",police:"Polizeirapport (Excel)",gaps:"Heruntergeladen, aber Angaben fehlen bei Eintrag"},
@@ -79,6 +79,32 @@ const sigPads={};
 });
 document.querySelectorAll(".sig-clear").forEach(b=>{
   b.onclick=()=>{const target=b.dataset.sig;if(sigPads[target])sigPads[target].clear();};
+});
+
+function toggleSigFullscreen(targetId){
+  const pad=$(targetId);
+  if(!pad)return;
+  const wrap=pad.closest(".sig-wrap");
+  if(!wrap)return;
+  const isFS=wrap.classList.toggle("fullscreen");
+  document.body.style.overflow=isFS?"hidden":"";
+  const expandBtn=wrap.querySelector(".sig-expand");
+  if(expandBtn){
+    expandBtn.textContent=isFS?(T[lang]?.shrinkSig||"✓ Fertig"):(T[lang]?.expandSig||"⛶ Vollbild");
+  }
+}
+document.querySelectorAll(".sig-expand").forEach(b=>{
+  b.onclick=()=>toggleSigFullscreen(b.dataset.sig);
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    document.querySelectorAll(".sig-wrap.fullscreen").forEach(w=>{
+      w.classList.remove("fullscreen");
+      document.body.style.overflow="";
+      const expandBtn=w.querySelector(".sig-expand");
+      if(expandBtn)expandBtn.textContent=T[lang]?.expandSig||"⛶ Vollbild";
+    });
+  }
 });
 
 function drawShoot(){

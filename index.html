@@ -107,9 +107,27 @@ fieldset label{display:block;margin-bottom:.4rem;font-weight:600;color:#334155}
 
 .bar{display:flex;gap:.5rem;margin-bottom:.6rem}#cam button{font-weight:700;font-size:1rem;padding:.4rem}
 .file{flex:1;text-align:center;cursor:pointer}
-.sig-wrap{position:relative;margin:.4rem 0 .8rem}
-.sig-pad{display:block;width:100%;height:140px;border:2px solid #cbd5e1;border-radius:.5rem;background:#fff;touch-action:none;cursor:crosshair;box-shadow:inset 0 1px 4px rgba(0,0,0,.05)}
-.sig-clear{position:absolute;top:6px;right:6px;width:auto;min-width:auto;padding:.2rem .6rem;font-size:.85rem;background:linear-gradient(to bottom,#dc2626,#b91c1c);border:2px solid #7f1d1d;color:#fff;border-radius:.4rem;box-shadow:0 3px 0 #7f1d1d;cursor:pointer}
+
+/* Signature Pad Wraps & Controls */
+.sig-wrap{position:relative;margin:.4rem 0 1rem;display:flex;flex-direction:column;gap:.4rem}
+.sig-header{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.sig-title{font-weight:700;font-size:.9rem;color:#334155}
+.sig-tools{display:flex;gap:.4rem;align-items:center}
+.sig-tools button{width:auto!important;min-width:auto!important;padding:.3rem .7rem!important;font-size:.85rem!important}
+.sig-expand{background:linear-gradient(to bottom,#2563eb,#1d4ed8)!important;border-color:#1e40af!important;box-shadow:0 3px 0 #1e3a8a!important;color:#fff!important}
+.sig-expand:hover{background:linear-gradient(to bottom,#3b82f6,#2563eb)!important}
+.sig-expand:active{transform:translateY(2px)!important;box-shadow:0 1px 0 #1e3a8a!important}
+.sig-clear{position:static!important;background:linear-gradient(to bottom,#dc2626,#b91c1c)!important;border-color:#7f1d1d!important;box-shadow:0 3px 0 #7f1d1d!important;color:#fff!important;border-radius:.4rem!important}
+.sig-pad{display:block;width:100%;height:150px;border:2px solid #cbd5e1;border-radius:.5rem;background:#fff;touch-action:none;cursor:crosshair;box-shadow:inset 0 1px 4px rgba(0,0,0,.05)}
+
+/* FULLSCREEN SIGNATURE MODAL STYLING */
+.sig-wrap.fullscreen{position:fixed!important;inset:0!important;z-index:3000!important;background:rgba(15,23,42,.96)!important;backdrop-filter:blur(10px);padding:1rem!important;margin:0!important;gap:.8rem!important;box-sizing:border-box!important;animation:sig-modal-in .2s cubic-bezier(.16,1,.3,1)}
+@keyframes sig-modal-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.sig-wrap.fullscreen .sig-header{background:#1e293b;padding:.6rem 1rem;border-radius:.6rem;border:2px solid #475569}
+.sig-wrap.fullscreen .sig-title{color:#f8fafc;font-size:1.1rem}
+.sig-wrap.fullscreen .sig-tools button{padding:.5rem 1.1rem!important;font-size:1rem!important}
+.sig-wrap.fullscreen .sig-expand{background:linear-gradient(to bottom,#16a34a,#15803d)!important;border-color:#14532d!important;box-shadow:0 3px 0 #14532d!important}
+.sig-wrap.fullscreen .sig-pad{flex:1!important;height:calc(100vh - 120px)!important;border:3px solid #2563eb!important;border-radius:.8rem!important;box-shadow:0 10px 30px rgba(0,0,0,.5)!important}
 
 #shot{width:100%;border:2px solid #cbd5e1;border-radius:.5rem}
 
@@ -179,8 +197,70 @@ summary:hover{background:#f8fafc;border-color:#94a3b8}
 <details><summary data-t="weapons"></summary><div id="weapons"></div><button id="addWeapon" data-t="add"></button></details>
 <button id="save" data-t="save"></button><p id="note" class="good" role="status"></p>
 </section>
-<section id="schiessen"><p class="who"></p><label class="f" for="wsel" data-t="weapon"></label><select id="wsel"></select><p id="avail"></p><label class="f" for="rounds" data-t="rounds"></label><input id="rounds" type="number" inputmode="numeric" value="50" min="1"><label class="f" data-t="sigShooter"></label><div class="sig-wrap"><canvas id="sigShootBuyer" class="sig-pad" width="400" height="150"></canvas><button type="button" class="sig-clear" data-sig="sigShootBuyer" data-t="clearSig">✕</button></div><label class="f" data-t="sigStaff"></label><div class="sig-wrap"><canvas id="sigShootSeller" class="sig-pad" width="400" height="150"></canvas><button type="button" class="sig-clear" data-sig="sigShootSeller" data-t="clearSig">✕</button></div><button id="enter" data-t="enter"></button><p id="shootMsg" class="good" role="status"></p></section>
-<section id="verkauf"><p class="who"></p><label class="f" for="wsel2" data-t="weapon"></label><select id="wsel2"></select><p id="avail2"></p><label class="f" for="qty" data-t="rounds"></label><input id="qty" type="number" inputmode="numeric" value="50" min="1"><label class="f" data-t="sigBuyer"></label><div class="sig-wrap"><canvas id="sigSellBuyer" class="sig-pad" width="400" height="150"></canvas><button type="button" class="sig-clear" data-sig="sigSellBuyer" data-t="clearSig">✕</button></div><label class="f" data-t="sigSeller"></label><div class="sig-wrap"><canvas id="sigSellSeller" class="sig-pad" width="400" height="150"></canvas><button type="button" class="sig-clear" data-sig="sigSellSeller" data-t="clearSig">✕</button></div><button id="sell" data-t="sell"></button><p id="sellMsg" class="good" role="status"></p></section>
+<section id="schiessen">
+  <p class="who"></p>
+  <label class="f" for="wsel" data-t="weapon"></label><select id="wsel"></select>
+  <p id="avail"></p>
+  <label class="f" for="rounds" data-t="rounds"></label><input id="rounds" type="number" inputmode="numeric" value="50" min="1">
+
+  <div class="sig-wrap" id="wrap-sigShootBuyer">
+    <div class="sig-header">
+      <span class="sig-title" data-t="sigShooter"></span>
+      <div class="sig-tools">
+        <button type="button" class="sig-expand" data-sig="sigShootBuyer" data-t="expandSig">⛶ Vollbild</button>
+        <button type="button" class="sig-clear" data-sig="sigShootBuyer" data-t="clearSig">✕</button>
+      </div>
+    </div>
+    <canvas id="sigShootBuyer" class="sig-pad" width="800" height="300"></canvas>
+  </div>
+
+  <div class="sig-wrap" id="wrap-sigShootSeller">
+    <div class="sig-header">
+      <span class="sig-title" data-t="sigStaff"></span>
+      <div class="sig-tools">
+        <button type="button" class="sig-expand" data-sig="sigShootSeller" data-t="expandSig">⛶ Vollbild</button>
+        <button type="button" class="sig-clear" data-sig="sigShootSeller" data-t="clearSig">✕</button>
+      </div>
+    </div>
+    <canvas id="sigShootSeller" class="sig-pad" width="800" height="300"></canvas>
+  </div>
+
+  <button id="enter" data-t="enter"></button>
+  <p id="shootMsg" class="good" role="status"></p>
+</section>
+
+<section id="verkauf">
+  <p class="who"></p>
+  <label class="f" for="wsel2" data-t="weapon"></label><select id="wsel2"></select>
+  <p id="avail2"></p>
+  <label class="f" for="qty" data-t="rounds"></label><input id="qty" type="number" inputmode="numeric" value="50" min="1">
+
+  <div class="sig-wrap" id="wrap-sigSellBuyer">
+    <div class="sig-header">
+      <span class="sig-title" data-t="sigBuyer"></span>
+      <div class="sig-tools">
+        <button type="button" class="sig-expand" data-sig="sigSellBuyer" data-t="expandSig">⛶ Vollbild</button>
+        <button type="button" class="sig-clear" data-sig="sigSellBuyer" data-t="clearSig">✕</button>
+      </div>
+    </div>
+    <canvas id="sigSellBuyer" class="sig-pad" width="800" height="300"></canvas>
+  </div>
+
+  <div class="sig-wrap" id="wrap-sigSellSeller">
+    <div class="sig-header">
+      <span class="sig-title" data-t="sigSeller"></span>
+      <div class="sig-tools">
+        <button type="button" class="sig-expand" data-sig="sigSellSeller" data-t="expandSig">⛶ Vollbild</button>
+        <button type="button" class="sig-clear" data-sig="sigSellSeller" data-t="clearSig">✕</button>
+      </div>
+    </div>
+    <canvas id="sigSellSeller" class="sig-pad" width="800" height="300"></canvas>
+  </div>
+
+  <button id="sell" data-t="sell"></button>
+  <p id="sellMsg" class="good" role="status"></p>
+</section>
+
 <section id="lager"><div id="stock"></div>
 <details><summary data-t="arrival"></summary><label class="f" for="mDate" data-t="date"></label><input id="mDate" autocomplete="off" type="date"><label class="f" for="mCal" data-t="caliber"></label><select id="mCal"></select><label class="f" for="mQty" data-t="rounds"></label><input id="mQty" autocomplete="off" type="number" inputmode="numeric" min="1"><label class="f" for="mSup" data-t="supplier"></label><input id="mSup" autocomplete="off"><label class="f" for="mPermit" data-t="inPermit"></label><input id="mPermit" autocomplete="off"><label class="f" for="mOffice" data-t="office"></label><input id="mOffice" autocomplete="off"><button id="addIn" data-t="addIn"></button><p id="inMsg" class="good" role="status"></p></details>
 <details><summary data-t="own"></summary><div id="ownList"></div><label class="f" for="oMake" data-t="make"></label><input id="oMake" autocomplete="off"><label class="f" for="oCal" data-t="caliber"></label><select id="oCal"></select><label class="f" for="oSerial" data-t="serial"></label><input id="oSerial" autocomplete="off"><label><input type="checkbox" id="oShort" checked> <span data-t="short"></span></label><button id="addOwn" data-t="addOwn"></button></details>
@@ -198,9 +278,9 @@ summary:hover{background:#f8fafc;border-color:#94a3b8}
 <script src="parse.js"></script>
 <script>
 const T={
-bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",birth:"Дата на раждане",expiry:"Валидна до",nationality:"Гражданство",sharp:"Острота",reset:"Ново лице (изчисти всичко)",diag:"Диагноза без лични данни",lock:"Заключи полето",blurry:"Снимката изглежда размазана, снимайте отново",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"Номерът е валиден",no:"Проверете номера: контролната цифра не съвпада",uiSize:"Размер:",uiLang:"Език:",uiSettings:"Настройки"},
-de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",reset:"Neue Person (alles leeren)",diag:"Diagnose ohne Personendaten",lock:"Feld sperren",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht",uiSize:"Größe:",uiLang:"Sprache:",uiSettings:"Einstellungen"},
-en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match",uiSize:"Size:",uiLang:"Language:",uiSettings:"Settings"}
+bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",birth:"Дата на раждане",expiry:"Валидна до",nationality:"Гражданство",sharp:"Острота",reset:"Ново лице (изчисти всичко)",diag:"Диагноза без лични данни",lock:"Заключи полето",blurry:"Снимката изглежда размазана, снимайте отново",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",uiSize:"Размер:",uiLang:"Език:",uiSettings:"Настройки",expandSig:"⛶ Цял екран",shrinkSig:"✓ Готово"},
+de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",reset:"Neue Person (alles leeren)",diag:"Diagnose ohne Personendaten",lock:"Feld sperren",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht",uiSize:"Größe:",uiLang:"Sprache:",uiSettings:"Einstellungen",expandSig:"⛶ Vollbild",shrinkSig:"✓ Fertig"},
+en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match",uiSize:"Size:",uiLang:"Language:",uiSettings:"Settings",expandSig:"⛶ Fullscreen",shrinkSig:"✓ Done"}
 };
 const $=id=>document.getElementById(id);
 let lang="bg",state="",annexWorker,worker,latin,bul,quality,frontText="";
@@ -262,6 +342,13 @@ function render(){
   const q=quality,low=q&&q.sharp<SHARP_MIN;
   $("quality").textContent=q?`${q.w}×${q.h} px · ${T[lang].sharp}: ${q.sharp}${low?" · "+T[lang].blurry:""}`:"";
   $("quality").className=low?"bad":"";
+
+  document.querySelectorAll(".sig-expand").forEach(b => {
+    const wrap = b.closest(".sig-wrap");
+    const isFS = wrap?.classList.contains("fullscreen");
+    b.textContent = isFS ? T[lang].shrinkSig : T[lang].expandSig;
+  });
+
   if(typeof checkDirty==="function")checkDirty();
 }
 // Schaerfe = Streuung der Kantenstaerke (Laplace). Schwelle ist geschaetzt, am Handy anpassen.
