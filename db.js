@@ -8,7 +8,7 @@ const same=(c,egn,doc)=>(egn&&c.egn===egn)||(doc&&c.doc===doc);
 function showNote(k){note=k;const e=$("note");e.dataset.t=k;e.textContent=k?T[lang][k]:"";}
 // gespeicherte (geprueft) Werte gelten; neue Ausweisdaten aus dem Scan bleiben
 function fill(c,scanned){
-  locked.clear();
+  if(!scanned)locked.clear();
   for(const k of FIELDS){
     const fresh=scanned&&["doc","expiry","permit","permitBy","permitValid","idIssued","idIssuer","permitDate"].includes(k)&&$(k).value;
     if(!fresh)set(k,c[k]||"");

@@ -117,8 +117,17 @@ async function read(side,source,camera){
     const {data}=await (side==="annex"?annexWorker:worker).recognize(image);
     $("raw").textContent=data.text;
     const found=side==="front"?parseFront(data.text):side==="back"?parseBack(data.text):side==="permit"?parsePermit(data.text):{};
-    if(side==="permit"&&found.egn&&$("egn").value&&found.egn!==$("egn").value){locked.clear();for(const k of FIELDS)set(k,"");weapons=[];drawWeapons();}
-    if(side==="annex"){const list=parseAnnex(data.text);if(list.length){weapons=list;drawWeapons();}}
+    if(side==="permit"&&!locked.has("egn")&&(validEGN(found.egn)||validLNC(found.egn))&&$("egn").value&&found.egn!==$("egn").value){locked.clear();for(const k of FIELDS)set(k,"");weapons=[];drawWeapons();}
+    if(side==="annex"){
+      // zweiter Durchgang mit anderer Seitenaufteilung findet oft fehlende Zeilen
+      let list=parseAnnex(data.text);
+      await annexWorker.setParameters({tessedit_pageseg_mode:"6"});
+      const second=(await annexWorker.recognize(image)).data.text;
+      await annexWorker.setParameters({tessedit_pageseg_mode:"3"});
+      list=mergeWeapons(list,parseAnnex(second));
+      $("anon").textContent+="\n---\n"+anonymize(second);
+      weapons=mergeWeapons(weapons,list);drawWeapons();
+    }
     if(side==="front"){frontText=data.text;for(const k of FIELDS)set(k,"");}
     for(const [k,v] of Object.entries(found))if(v)set(k,v);
     $("anon").textContent=side+":\n"+anonymize(data.text);

@@ -37,6 +37,16 @@ function parseAnnex(text){
     return {short,make:m[2].replace(/\s*\/\s*$/,"").trim(),caliber:m[3],serial:m[4]||""};
   });
 }
+// gleiche Waffe: gleiche Nummer, oder ein Lesefehler bei gleichem Kaliber
+function mergeWeapons(old,found){
+  const out=old.map(w=>({...w}));
+  for(const n of found){
+    const hit=out.find(w=>n.serial&&w.serial?w.serial===n.serial||(w.caliber===n.caliber&&distance(w.serial,n.serial)<=1):w.caliber===n.caliber&&distance(w.make||"",n.make)<=3);
+    if(!hit)out.push({...n});
+    else for(const k of ["make","caliber","serial"])if(!hit[k])hit[k]=n[k];
+  }
+  return out;
+}
 function drawWeapons(){
   const box=$("weapons");box.textContent="";
   weapons.forEach(w=>{
@@ -48,7 +58,8 @@ function drawWeapons(){
       else{i.value=w[k]||"";i.oninput=()=>w[k]=i.value;label.append(s,i)}
       set.append(label);
     }
-    box.append(set);
+    const del=document.createElement("button");del.textContent="✕";del.onclick=()=>{weapons.splice(weapons.indexOf(w),1);drawWeapons()};
+    set.append(del);box.append(set);
   });
   if(typeof drawShoot==="function")drawShoot();
 }
