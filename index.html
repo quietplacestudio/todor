@@ -28,38 +28,24 @@ input[readonly]{background:#d8f5de}
 .bar{display:flex;gap:.5rem;margin-bottom:.6rem}#cam button{font-weight:700;font-size:1rem;padding:.4rem}
 .file{flex:1;border:3px solid #000;border-radius:.4rem;padding:.5rem;text-align:center;cursor:pointer}
 #shot{width:100%;border:2px solid #000}
+nav{display:flex;flex-wrap:wrap;gap:.3rem;margin:.6rem 0}nav a{flex:1;text-align:center;border:3px solid #000;border-radius:.4rem;padding:.4rem;color:#000;text-decoration:none}nav a.on{background:#000;color:#fff}summary{font-weight:700;border:3px solid #000;border-radius:.4rem;padding:.5rem;margin:.5rem 0;cursor:pointer}.who{font-weight:700;font-size:1.2em}#log p{border-bottom:2px solid #000;padding:.3rem 0}
 </style>
 </head>
 <body>
-<div class="langs"><button data-l="bg" aria-label="Български" title="Български"><svg viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#fff"/><rect y="1" width="6" height="1" fill="#00966e"/><rect y="2" width="6" height="1" fill="#d62612"/></svg></button><button data-l="de" aria-label="Deutsch" title="Deutsch"><svg viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#000"/><rect y="1" width="6" height="1" fill="#d00"/><rect y="2" width="6" height="1" fill="#fc0"/></svg></button><button data-l="en" aria-label="English" title="English"><svg viewBox="0 0 6 3"><rect width="6" height="3" fill="#012169"/><path d="M0 0L6 3M6 0L0 3" stroke="#fff" stroke-width=".6"/><path d="M3 0V3M0 1.5H6" stroke="#fff" stroke-width="1"/><path d="M3 0V3M0 1.5H6" stroke="#c8102e" stroke-width=".6"/></svg></button></div>
-<h1 data-t="title"></h1>
-<a href="#" id="redo" data-t="redo"></a>
-<h2 data-t="permG"></h2>
-<div class="bar photo-row"><label class="file"><span data-t="permitS"></span><input type="file" accept="image/*" capture="environment" id="permit" hidden></label><label class="file"><span data-t="annexS"></span><input type="file" accept="image/*" capture="environment" id="annex" hidden></label></div>
-<div class="bar"><label class="file"><span data-t="permitF"></span><input type="file" accept="image/*" id="permitF" hidden></label><label class="file"><span data-t="annexF"></span><input type="file" accept="image/*" id="annexF" hidden></label></div>
-<h2 data-t="idG"></h2>
-<div class="bar photo-row"><label class="file"><span data-t="front"></span><input type="file" accept="image/*" capture="environment" id="front" hidden></label><label class="file"><span data-t="back"></span><input type="file" accept="image/*" capture="environment" id="back" hidden></label></div>
-<div class="bar"><label class="file"><span data-t="fileF"></span><input type="file" accept="image/*" id="fileF" hidden></label><label class="file"><span data-t="fileB"></span><input type="file" accept="image/*" id="fileB" hidden></label></div>
+<div class="langs"><button data-l="bg" aria-label="Български" title="Български"><svg viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#fff"/><rect y="1" width="6" height="1" fill="#00966e"/><rect y="2" width="6" height="1" fill="#d62612"/></svg></button><button data-l="de" aria-label="Deutsch" title="Deutsch"><svg viewBox="0 0 6 3"><rect y="0" width="6" height="1" fill="#000"/><rect y="1" width="6" height="1" fill="#d00"/><rect y="2" width="6" height="1" fill="#fc0"/></svg></button><button data-l="en" aria-label="English" title="English"><svg viewBox="0 0 6 3"><rect width="6" height="3" fill="#012169"/><path d="M0 0L6 3M6 0L0 3" stroke="#fff" stroke-width=".6"/><path d="M3 0V3M0 1.5H6" stroke="#fff" stroke-width="1"/><path d="M3 0V3M0 1.5H6" stroke="#c8102e" stroke-width=".6"/></svg></button></div><nav><a href="#kunden" data-t="p_kunden"></a><a href="#schiessen" data-t="p_schiessen"></a><a href="#verkauf" data-t="p_verkauf"></a><a href="#lager" data-t="p_lager"></a><a href="#listen" data-t="p_listen"></a></nav>
+<section id="kunden">
 <label class="f" for="search" data-t="search"></label><input id="search" autocomplete="off"><div id="hits"></div>
-<p id="status" role="status"></p>
-<p id="quality"></p>
-<canvas id="shot" hidden></canvas>
-<div id="cam" hidden><div class="bar"><button class="snap" data-t="snap"></button><button id="close" data-t="close"></button><button class="snap" data-t="snap"></button></div>
-<div id="view"><video id="video" playsinline muted></video><div id="frame"></div></div></div>
-<div id="fields"></div>
-<p id="egnMsg"></p>
-<h2 data-t="weapons"></h2><div id="weapons"></div><button id="addWeapon" data-t="add"></button>
-<button id="save" data-t="save"></button>
-<p id="note" class="good" role="status"></p>
-<h2 data-t="shoot"></h2>
-<label class="f" for="wsel" data-t="weapon"></label><select id="wsel"></select>
-<label class="f" for="rounds" data-t="rounds"></label><input id="rounds" type="number" inputmode="numeric" value="50" min="1">
-<div class="bar"><button id="enter" data-t="enter"></button><button id="sell" data-t="sell"></button></div><p id="shootMsg" class="good" role="status"></p>
-<h2 data-t="stock"></h2><div id="stock"></div>
-<div class="bar"><button id="police" data-t="police"></button><button id="undo" data-t="undo"></button></div>
 <button id="reset" data-t="reset"></button>
-<details><summary data-t="raw"></summary><pre id="raw"></pre></details>
-<details><summary data-t="diag"></summary><pre id="anon"></pre></details>
+<details><summary data-t="scan"></summary><h2 data-t="permG"></h2><div class="bar photo-row"><label class="file"><span data-t="permitS"></span><input type="file" accept="image/*" capture=environment id="permit" hidden></label><label class="file"><span data-t="annexS"></span><input type="file" accept="image/*" capture=environment id="annex" hidden></label></div><div class="bar photo-row"><label class="file"><span data-t="permitF"></span><input type="file" accept="image/*" id="permitF" hidden></label><label class="file"><span data-t="annexF"></span><input type="file" accept="image/*" id="annexF" hidden></label></div><h2 data-t="idG"></h2><div class="bar photo-row"><label class="file"><span data-t="front"></span><input type="file" accept="image/*" capture=environment id="front" hidden></label><label class="file"><span data-t="back"></span><input type="file" accept="image/*" capture=environment id="back" hidden></label></div><div class="bar photo-row"><label class="file"><span data-t="fileF"></span><input type="file" accept="image/*" id="fileF" hidden></label><label class="file"><span data-t="fileB"></span><input type="file" accept="image/*" id="fileB" hidden></label></div><p id="status" role="status"></p><p id="quality"></p><canvas id="shot" hidden></canvas><details><summary data-t="raw"></summary><pre id="raw"></pre></details><details><summary data-t="diag"></summary><pre id="anon"></pre></details></details>
+<details id="cust"><summary id="custName"></summary><div id="fields"></div><p id="egnMsg"></p></details>
+<details><summary data-t="weapons"></summary><div id="weapons"></div><button id="addWeapon" data-t="add"></button></details>
+<button id="save" data-t="save"></button><p id="note" class="good" role="status"></p>
+</section>
+<section id="schiessen"><p class="who"></p><label class="f" for="wsel" data-t="weapon"></label><select id="wsel"></select><p id="avail"></p><label class="f" for="rounds" data-t="rounds"></label><input id="rounds" type="number" inputmode="numeric" value="50" min="1"><button id="enter" data-t="enter"></button><p id="shootMsg" class="good" role="status"></p></section>
+<section id="verkauf"><p class="who"></p><label class="f" for="wsel2" data-t="weapon"></label><select id="wsel2"></select><p id="avail2"></p><label class="f" for="qty" data-t="rounds"></label><input id="qty" type="number" inputmode="numeric" value="50" min="1"><button id="sell" data-t="sell"></button><p id="sellMsg" class="good" role="status"></p></section>
+<section id="lager"><div id="stock"></div></section>
+<section id="listen"><button id="police" data-t="police"></button><div id="log"></div><button id="undo" data-t="undo"></button></section>
+<div id="cam" hidden><div class="bar"><button class="snap" data-t="snap"></button><button id="close" data-t="close"></button><button class="snap" data-t="snap"></button></div><div id="view"><video id="video" playsinline muted></video><div id="frame"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script src="parse.js"></script>
 <script>
@@ -68,7 +54,7 @@ bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отка�
 de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",reset:"Neue Person (alles leeren)",diag:"Diagnose ohne Personendaten",lock:"Feld sperren",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht"},
 en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match"}};
 const $=id=>document.getElementById(id);
-let lang="bg",state="",worker,latin,bul,quality,frontText="";
+let lang="bg",state="",annexWorker,worker,latin,bul,quality,frontText="";
 const FIELDS=["last","first","middle","egn","doc","birth","expiry","nationality","address","permit","permitBy","permitValid","idIssued","idIssuer","permitDate"],locked=new Set();
 const set=(k,v)=>{if(!locked.has(k))$(k).value=v};
 try{const l=localStorage.getItem("lang");if(["bg","de","en"].includes(l))lang=l}catch{}
@@ -91,6 +77,9 @@ function render(){
     const hide=k==="permitValid"||!foreign;
     $(k).parentElement.hidden=hide;document.querySelector(`label[for=${k}]`).hidden=hide;
   }
+  const who=[$("last").value,$("first").value,$("middle").value].filter(Boolean).join(" ");
+  $("custName").textContent=who||T[lang].cust||"";
+  document.querySelectorAll(".who").forEach(e=>e.textContent=who||T[lang].nobody||"");
   const q=quality,low=q&&q.sharp<SHARP_MIN;
   $("quality").textContent=q?`${q.w}×${q.h} px · ${T[lang].sharp}: ${q.sharp}${low?" · "+T[lang].blurry:""}`:"";
   $("quality").className=low?"bad":"";
@@ -108,11 +97,12 @@ function sharpness(src){
   }
   return Math.round(sq/n-(sum/n)**2);
 }
-async function prepare(file){
+async function prepare(file,blue){
   const img=await createImageBitmap(file,{imageOrientation:"from-image"});
-  const s=Math.min(1,2000/Math.max(img.width,img.height));
+  const s=blue?2000/Math.max(img.width,img.height):Math.min(1,2000/Math.max(img.width,img.height));
   const c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;
-  const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.3)";x.drawImage(img,0,0,c.width,c.height);
+  const x=c.getContext("2d");if(!blue)x.filter="grayscale(1) contrast(1.3)";x.drawImage(img,0,0,c.width,c.height);
+  if(blue){const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2];x.putImageData(d,0,0);}
   return c;
 }
 async function read(side,source,camera){
@@ -120,10 +110,11 @@ async function read(side,source,camera){
   state="reading";render();
   try{
     worker=worker||await Tesseract.createWorker(["bul","eng"]);
-    const image=await prepare(source);
+    const image=await prepare(source,side==="annex");
     quality={w:camera?.w||image.width,h:camera?.h||image.height,sharp:sharpness(image)};render();
     const shot=$("shot");shot.width=image.width;shot.height=image.height;shot.getContext("2d").drawImage(image,0,0);shot.hidden=false;
-    const {data}=await worker.recognize(image);
+    if(side==="annex"&&!annexWorker){annexWorker=await Tesseract.createWorker(["bul","eng"]);await annexWorker.setParameters({tessedit_pageseg_mode:"3"});}
+    const {data}=await (side==="annex"?annexWorker:worker).recognize(image);
     $("raw").textContent=data.text;
     const found=side==="front"?parseFront(data.text):side==="back"?parseBack(data.text):side==="permit"?parsePermit(data.text):{};
     if(side==="permit"&&found.egn&&$("egn").value&&found.egn!==$("egn").value){locked.clear();for(const k of FIELDS)set(k,"");weapons=[];drawWeapons();}
@@ -189,7 +180,7 @@ document.querySelectorAll(".snap").forEach(b=>b.onclick=()=>{
   c.getContext("2d").drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,0,0,c.width,c.height);
   closeCam();read(side,c,{w:v.videoWidth,h:v.videoHeight});
 });
-$("egn").oninput=render;
+for(const k of ["egn","last","first","middle"])$(k).oninput=render;
 document.querySelectorAll("[data-lock]").forEach(b=>b.onclick=()=>{
   const k=b.dataset.lock;locked.has(k)?locked.delete(k):locked.add(k);render();
 });

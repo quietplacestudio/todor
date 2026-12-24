@@ -8,12 +8,15 @@ const same=(c,egn,doc)=>(egn&&c.egn===egn)||(doc&&c.doc===doc);
 function showNote(k){note=k;const e=$("note");e.dataset.t=k;e.textContent=k?T[lang][k]:"";}
 // gespeicherte (geprueft) Werte gelten; neue Ausweisdaten aus dem Scan bleiben
 function fill(c,scanned){
+  locked.clear();
   for(const k of FIELDS){
     const fresh=scanned&&["doc","expiry","permit","permitBy","permitValid","idIssued","idIssuer","permitDate"].includes(k)&&$(k).value;
     if(!fresh)set(k,c[k]||"");
   }
   if(!scanned||!weapons.length){weapons=(c.weapons||[]).map(w=>({...w}));drawWeapons();}
-  showNote("known");render();
+  (c.locked||[]).forEach(k=>locked.add(k));
+  showNote("known");Object.assign(T.bg,{reset:"Нов клиент"});Object.assign(T.de,{reset:"Neuer Kunde"});Object.assign(T.en,{reset:"New customer"});
+render();
 }
 function lookup(){
   if(skipSaved)return;
@@ -22,7 +25,7 @@ function lookup(){
 }
 $("save").onclick=()=>{
   const c=Object.fromEntries(FIELDS.map(k=>[k,$(k).value.trim()]));
-  c.weapons=weapons;
+  c.weapons=weapons;c.locked=[...locked];
   if(!c.egn&&!c.doc)return showNote("need");
   const all=load(),i=all.findIndex(o=>same(o,c.egn,c.doc));
   i<0?all.push(c):all[i]=c;
@@ -41,4 +44,5 @@ $("search").oninput=()=>{
 $("reset").addEventListener("click",()=>{skipSaved=false;showNote("");$("search").value="";$("hits").textContent=""});
 for(const [id,s] of [["fileF","front"],["fileB","back"],["permitF","permit"],["annexF","annex"]])
   $(id).onchange=e=>{const f=e.target.files[0];e.target.value="";if(f&&!$("front").disabled)read(s,f)};
+Object.assign(T.bg,{reset:"Нов клиент"});Object.assign(T.de,{reset:"Neuer Kunde"});Object.assign(T.en,{reset:"New customer"});
 render();

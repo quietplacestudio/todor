@@ -25,8 +25,10 @@ function parsePermit(text){
 }
 function parseAnnex(text){
   // Art (B/C) und Seriennummer duerfen fehlen, eines von beiden muss da sein
-  const row=/^\W*(?:\d{1,2}\s+){0,2}(?:([BCВС€(])\s+)?(.+?)\s+(\d{1,2}(?:[.,]\d+)?\s*[XxХх]\s*\d{2}|22\s*L[RrК]|\.?(?:357|44)(?:\s*(?:MAG\S*|REM\S*))?|\.?(?:223|243|270|300|308)(?:\s*(?:WIN|REM|WSM|MAG)\S*)?|30-06|6[.,]35|7[.,]65|12|16|20)(?=\s|$)(?:\s+([A-ZА-Я0-9-]{4,}))?/;
-  return text.split("\n").map(l=>l.replace(/[|\[\]_]/g," ").trim().match(row)).filter(m=>m&&(m[1]||m[4])).map(m=>{
+  const row=/^\W*(?:\d{1,4}\s+){0,2}(?:([BCВС€(])\s+)?(.+?)\s+(\d{1,2}(?:[.,]\d+)?\s*[XxХх]\s*\d{2}|22\s*L[RrК]|\.?(?:357|44)(?:\s*(?:MAG\S*|REM\S*))?|\.?(?:223|243|270|300|308)(?:\s*(?:WIN|REM|WSM|MAG)\S*)?|30-06|6[.,]35|7[.,]65|12|16|20)(?=\s|$)(?:\s+([A-ZА-Я0-9-]{4,}))?/;
+  // Zeile mit Art und Seriennummer, aber unlesbarem Kaliber: trotzdem uebernehmen
+  const rest=/^\W*(?:\d{1,4}\s+){0,2}([BCВС])\s+([A-Z].*?)\s+()([A-Z0-9-]{6,})(?:\s+\S)?$/;
+  return text.split("\n").map(l=>{const t=l.replace(/[|\[\]_]/g," ").trim();return t.match(row)||t.match(rest)}).filter(m=>m&&(m[1]||m[4])).map(m=>{
     const kind=(m[1]||"").replace("В","B");
     // ohne erkannte Art: nach Kaliber schaetzen
     // Flinten- und Buechsenkaliber sind nie Pistole/Revolver, auch nicht bei B
