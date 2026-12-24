@@ -17,18 +17,19 @@ h1{font-size:1.4rem;color:#0f172a;margin:.6rem 0}
 h2{font-size:1.15rem;margin:1rem 0 .4rem;color:#1e293b;font-weight:700}
 .bar{margin-bottom:.5rem}
 
-/* Top Settings Expander */
-.settings-expander{margin-bottom:.8rem;user-select:none}
-.settings-summary{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;padding:.45rem .85rem;background:linear-gradient(to bottom,#fff,#f8fafc);border:2px solid #cbd5e1;border-radius:.6rem;font-weight:700;font-size:.85rem;color:#334155;cursor:pointer;list-style:none;box-shadow:0 2px 4px rgba(15,23,42,.05);transition:all .15s ease;width:fit-content;margin-left:auto}
+/* Top Settings Expander - Full Width Narrow Bar */
+.settings-expander{width:100%;margin-bottom:.8rem;user-select:none}
+.settings-summary{display:flex;align-items:center;justify-content:space-between;width:100%;padding:.4rem .8rem;background:linear-gradient(to bottom,#fff,#f8fafc);border:2px solid #cbd5e1;border-radius:.5rem;font-weight:700;font-size:.85rem;color:#334155;cursor:pointer;list-style:none;box-shadow:0 2px 4px rgba(15,23,42,.04);transition:all .15s ease}
 .settings-summary::-webkit-details-marker{display:none}
-.settings-summary:hover{background:#fff;border-color:#94a3b8;color:#0f172a;box-shadow:0 2px 6px rgba(15,23,42,.1)}
+.settings-summary:hover{background:#fff;border-color:#94a3b8;color:#0f172a}
+.settings-summary-left,.settings-summary-right{display:flex;align-items:center;gap:.4rem}
 .settings-summary .arrow{font-size:.65rem;color:#64748b;transition:transform .2s ease}
 .settings-expander[open] .settings-summary .arrow{transform:rotate(180deg)}
 .settings-icon{font-size:.9rem}
 .settings-flag{display:flex;align-items:center}
 .settings-label{font-weight:700;letter-spacing:.02em}
 
-.settings-content{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.8rem 1.2rem;padding:.8rem 1rem;background:#fff;border:2px solid #cbd5e1;border-radius:.6rem;box-shadow:0 6px 16px rgba(15,23,42,.08);margin-top:.4rem;animation:settings-slide .15s cubic-bezier(.16,1,.3,1)}
+.settings-content{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.8rem 1.2rem;width:100%;padding:.8rem 1rem;background:#fff;border:2px solid #cbd5e1;border-radius:.5rem;box-shadow:0 4px 12px rgba(15,23,42,.08);margin-top:.3rem;animation:settings-slide .15s cubic-bezier(.16,1,.3,1)}
 @keyframes settings-slide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 
 .setting-item{display:flex;align-items:center;gap:.6rem}
@@ -130,10 +131,15 @@ summary:hover{background:#f8fafc;border-color:#94a3b8}
 <body>
 <details class="settings-expander" id="settingsExpander">
   <summary class="settings-summary">
-    <span class="settings-icon">⚙️</span>
-    <span class="settings-flag" id="currentFlag"></span>
-    <span class="settings-label" id="settingsLabel">DE · M</span>
-    <span class="arrow">▼</span>
+    <div class="settings-summary-left">
+      <span class="settings-icon">⚙️</span>
+      <span data-t="uiSettings">Einstellungen</span>
+    </div>
+    <div class="settings-summary-right">
+      <span class="settings-flag" id="currentFlag"></span>
+      <span class="settings-label" id="settingsLabel">DE · M</span>
+      <span class="arrow">▼</span>
+    </div>
   </summary>
   <div class="settings-content">
     <div class="setting-item">
@@ -192,9 +198,9 @@ summary:hover{background:#f8fafc;border-color:#94a3b8}
 <script src="parse.js"></script>
 <script>
 const T={
-bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",birth:"Дата на раждане",expiry:"Валидна до",nationality:"Гражданство",sharp:"Острота",reset:"Ново лице (изчисти всичко)",diag:"Диагноза без лични данни",lock:"Заключи полето",blurry:"Снимката изглежда размазана, снимайте отново",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"Номерът е валиден",no:"Проверете номера: контролната цифра не съвпада",uiSize:"Размер:",uiLang:"Език:"},
-de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",reset:"Neue Person (alles leeren)",diag:"Diagnose ohne Personendaten",lock:"Feld sperren",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht",uiSize:"Größe:",uiLang:"Sprache:"},
-en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match",uiSize:"Size:",uiLang:"Language:"}};
+bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",birth:"Дата на раждане",expiry:"Валидна до",nationality:"Гражданство",sharp:"Острота",reset:"Ново лице (изчисти всичко)",diag:"Диагноза без лични данни",lock:"Заключи полето",blurry:"Снимката изглежда размазана, снимайте отново",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",ok:"Номерът е валиден",no:"Проверете номера: контролната цифра не съвпада",uiSize:"Размер:",uiLang:"Език:",uiSettings:"Настройки"},
+de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",reset:"Neue Person (alles leeren)",diag:"Diagnose ohne Personendaten",lock:"Feld sperren",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht",uiSize:"Größe:",uiLang:"Sprache:",uiSettings:"Einstellungen"},
+en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match",uiSize:"Size:",uiLang:"Language:",uiSettings:"Settings"}};
 const $=id=>document.getElementById(id);
 let lang="bg",state="",annexWorker,worker,latin,bul,quality,frontText="";
 const FIELDS=["last","first","middle","egn","doc","birth","expiry","nationality","address","permit","permitBy","permitValid","idIssued","idIssuer","permitDate"],locked=new Set();

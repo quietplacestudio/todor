@@ -59,6 +59,7 @@ function fill(c,scanned){
   }
   if(!scanned||!weapons.length){weapons=(c.weapons||[]).map(w=>({...w}));drawWeapons();}
   (c.locked||[]).forEach(k=>locked.add(k));
+  if($("cust"))$("cust").open=true;
   showNote("known");Object.assign(T.bg,{reset:"Нов клиент"});Object.assign(T.de,{reset:"Neuer Kunde"});Object.assign(T.en,{reset:"New customer"});
   render();
   if(!scanned)snapshotSavedState();
@@ -82,8 +83,17 @@ $("search").oninput=()=>{
   if(q.length<2)return;
   for(const c of load().filter(c=>`${c.last} ${c.first} ${c.middle} ${c.egn}`.toLowerCase().includes(q)).slice(0,5)){
     const b=document.createElement("button");
+    b.type="button";
     b.textContent=`${c.last} ${c.first} · …${c.egn.slice(-4)}`;
-    b.onclick=()=>{locked.clear();fill(c);box.textContent="";$("search").value=""};
+    const selectCust=(e)=>{
+      if(e)e.preventDefault();
+      locked.clear();
+      fill(c);
+      box.textContent="";
+      $("search").value="";
+    };
+    b.onmousedown=selectCust;
+    b.onclick=selectCust;
     box.append(b);
   }
 };
