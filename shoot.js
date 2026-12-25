@@ -156,6 +156,11 @@ function drawShoot(){
     b.onclick=()=>{const a=own();a.splice(i,1);store("range-own",a);drawShoot()};mine.append(b);
   });
 }
+Object.assign(T.bg,{full:"НЕ Е ЗАПИСАНО: паметта е пълна",undoQ:"Да се изтрие ли последният запис?"});Object.assign(T.de,{full:"NICHT gespeichert: Speicher ist voll",undoQ:"Letzten Eintrag wirklich löschen?"});Object.assign(T.en,{full:"NOT saved: storage is full",undoQ:"Really delete the last entry?"});
+const clearSigs=()=>Object.values(sigPads).forEach(p=>p?.clear());
+$("reset").addEventListener("click",clearSigs);$("hits").addEventListener("click",clearSigs,true);
+// Text fuer PDF entschaerfen
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const msg=(k,id="shootMsg")=>{$(id).dataset.t=k;$(id).textContent=T[lang][k]};
 $("wsel").onchange=$("wsel2").onchange=drawShoot;
 function route(){
@@ -175,14 +180,14 @@ function book(sale){
   const e=Object.fromEntries(FIELDS.map(k=>[k,$(k).value])),iso=day(new Date()),all=shots();
   Object.assign(e,{iso,date:bgDate(iso),nr:sale?"":Math.max(0,...all.map(x=>x.nr||0))+1,weapon:w.make,serial:w.serial,caliber:cal(w.caliber),short:!!w.short,rental:!!w.rental,rounds:n,sale,buyerSig,sellerSig});
   moves(); // Anfangsbestand vor dem ersten neuen Eintrag uebernehmen
-  store("range-shots",[...all,e]);
+  try{store("range-shots",[...all,e])}catch(err){console.error(err);return msg("full",out)}
   if(sigPads[bKey])sigPads[bKey].clear();
   if(sigPads[sKey])sigPads[sKey].clear();
   drawShoot();msg("done2",out);
 }
 $("enter").onclick=()=>book(false);
 $("sell").onclick=()=>book(true);
-$("undo").onclick=()=>{const all=shots();if(!all.pop())return;moves();store("range-shots",all);drawShoot();};
+$("undo").onclick=()=>{const all=shots(),e=all.pop();if(!e||!confirm(`${T[lang].undoQ}\n${e.date} · ${e.last} · ${e.rounds}`))return;moves();store("range-shots",all);drawShoot();};
 
 $("addIn").onclick=()=>{
   const qty=Number($("mQty").value);
@@ -255,7 +260,7 @@ const rangeRows=()=>[["№","Дата","Три имена","ЕГН / ЛНЧ","О
   ...shots().filter(e=>!e.sale&&inMonth(e)).map(e=>[e.nr||"",e.date,names(e),txt(e.egn),(e.rental?"От стрелбище: ":"")+e.weapon,txt(e.serial),e.caliber,e.rounds,e.buyerSig?"Да":"Не",e.sellerSig?"Да":"Не"])];
 const ammoRows=()=>[["Дата","Калибър","Приход","Разход","Наличност","Основание"],
   ...ledger().filter(inMonth).map(r=>[bgDate(r.iso),r.caliber,r.in||"",r.out||"",r.balance,r.doc])];
-$("police").onclick=async()=>{
+if($("police"))$("police").onclick=async()=>{
   try{
     const res=await fetch("vorlage.xlsx");if(!res.ok)throw new Error("vorlage.xlsx "+res.status);
     const [y,m]=$("month").value.split("-");
@@ -393,7 +398,7 @@ if($("policePdf"))$("policePdf").onclick=()=>{
     const rowsHtml=entries.map(e=>{
       const r=policeRow(e);
       const fmt=v=>v instanceof Date?bgDate(day(v)):(v??"");
-      return `<tr>${r.map((c,i)=>`<td class="${i===16?'text-right':''}">${fmt(c)}</td>`).join('')}</tr>`;
+      return `<tr>${r.map((c,i)=>`<td class="${i===16?'text-right':''}">${esc(fmt(c))}</td>`).join('')}</tr>`;
     }).join('');
     const tableHtml=`<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
     pdfExport(T[lang].policeTitle||"Отчет за полицията",tableHtml,`Police_${$("month").value}.pdf`,true);
@@ -414,12 +419,12 @@ if($("rangeBookPdf"))$("rangeBookPdf").onclick=()=>{
     const rowsHtml=entries.map((e,n)=>`
       <tr>
         <td class="text-center">${e.nr||(n+1)}</td>
-        <td>${e.date||""}</td>
-        <td>${names(e)}</td>
-        <td>${e.egn||""}</td>
-        <td>${(e.rental?"От стрелбище: ":"")+e.weapon}</td>
-        <td>${e.serial||""}</td>
-        <td>${e.caliber||""}</td>
+        <td>${esc(e.date||"")}</td>
+        <td>${esc(names(e))}</td>
+        <td>${esc(e.egn||"")}</td>
+        <td>${esc((e.rental?"От стрелбище: ":"")+e.weapon)}</td>
+        <td>${esc(e.serial||"")}</td>
+        <td>${esc(e.caliber||"")}</td>
         <td class="text-right">${e.rounds||0}</td>
         <td class="text-center">${e.buyerSig?`<img class="sig-img" src="${e.buyerSig}">`:'Не'}</td>
         <td class="text-center">${e.sellerSig?`<img class="sig-img" src="${e.sellerSig}">`:'Не'}</td>
@@ -444,11 +449,11 @@ if($("ammoBookPdf"))$("ammoBookPdf").onclick=()=>{
     const rowsHtml=rows.map(r=>`
       <tr>
         <td>${bgDate(r.iso)}</td>
-        <td>${r.caliber}</td>
+        <td>${esc(r.caliber)}</td>
         <td class="text-right">${r.in||""}</td>
         <td class="text-right">${r.out||""}</td>
         <td class="text-right">${r.balance!==undefined?r.balance:""}</td>
-        <td>${r.doc||""}</td>
+        <td>${esc(r.doc||"")}</td>
       </tr>
     `).join('');
     const tableHtml=`<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
