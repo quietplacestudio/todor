@@ -28,7 +28,7 @@ function fill(c,scanned){
   if(!scanned)locked.clear();
   for(const k of FIELDS){
     const fresh=scanned&&["doc","expiry","permit","permitBy","permitValid","idIssued","idIssuer","permitDate"].includes(k)&&$(k).value;
-    if(!fresh)set(k,c[k]||"");
+    if(!fresh&&!(scanned&&!c[k]))set(k,c[k]||"");
   }
   if(!scanned||!weapons.length){weapons=(c.weapons||[]).map(w=>({...w}));drawWeapons();}
   (c.locked||[]).forEach(k=>locked.add(k));
