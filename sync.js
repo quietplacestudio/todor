@@ -29,7 +29,7 @@ function joinForm(api){
       const {user}=await au.signInWithEmailAndPassword(auth,m[1].value,p[1].value);
       const keys=(await fs.getDoc(fs.doc(db,"users",user.uid,"meta","keys"))).data();
       await api.adopt(keys,v[1].value);location.reload();
-    }catch(e){console.error(e);msg.textContent=t("err")}
+    }catch(e){console.error(e);msg.textContent=t("err")+" ["+(e.code||e.message)+"]"}
     go.disabled=false;
   };
   d.append(m[0],p[0],v[0],go,msg);return d;
@@ -41,7 +41,8 @@ const idOf=(k,x)=>k+"|"+(k==="range-customers"?x.egn||x.doc:hash(JSON.stringify(
 function attach(api){
   const {mem}=api,arr=k=>JSON.parse(mem.get(k)||"[]");
   let state=JSON.parse(mem.get("range-sync")||"{}"),conn=null,ready=false,busy=Promise.resolve(),status="",statusEl=el("p");
-  const say=k=>{status=k;statusEl.textContent=k?t(k):""};
+  let code="";
+  const say=(k,e)=>{status=k;if(e)code=e.code||e.message||String(e);statusEl.textContent=k?t(k)+(k==="err"?" ["+code+"]":""):""};
   const items=()=>{const o=new Map();for(const k of ARR)for(const x of arr(k))o.set(idOf(k,x),{k,v:x});for(const k of ONE)if(mem.has(k))o.set(k+"|",{k,v:mem.get(k)});return o};
   // lokale Aenderungen mit Zeit vermerken
   function stamp(){
@@ -60,7 +61,7 @@ function attach(api){
       say("wait");
       fs.setDoc(fs.doc(db,"users",uid,"records",await api.mac(id)),box)
         .then(()=>{if(state[id].t===stampT){delete state[id].p;mem.set("range-sync",JSON.stringify(state));api.persist()}if(!Object.values(state).some(x=>x.p))say("ok")})
-        .catch(e=>{console.error(e);delete s.sent;say("err")});
+        .catch(e=>{console.error(e);delete s.sent;say("err",e)});
     }
     if(!Object.values(state).some(x=>x.p))say("ok");
   }
@@ -94,19 +95,19 @@ function attach(api){
         if(changed){renumber();mem.set("range-sync",JSON.stringify(state));stamp();api.persist();drawShoot();render()}
         if(!ready){ready=true;stamp()}
         await push();
-      }).catch(e=>{console.error(e);say("err")});
-    },e=>{console.error(e);say("err")});
+      }).catch(e=>{console.error(e);say("err",e)});
+    },e=>{console.error(e);say("err",e)});
   }
-  api.onWrite(()=>{busy=busy.then(()=>{stamp();return push()}).catch(e=>{console.error(e);say("err")})});
+  api.onWrite(()=>{busy=busy.then(()=>{stamp();return push()}).catch(e=>{console.error(e);say("err",e)})});
   // Bedienfeld
   const d=el("details"),sum=el("summary");d.append(sum);
   const [m,p]=inputs(["mail","email"],["pw","password"]),on=el("button"),off=el("button");
-  on.onclick=async()=>{try{const {au,auth}=await firebase();await au.signInWithEmailAndPassword(auth,m[1].value,p[1].value);p[1].value="";await connect()}catch(e){console.error(e);say("err")}};
+  on.onclick=async()=>{try{const {au,auth}=await firebase();await au.signInWithEmailAndPassword(auth,m[1].value,p[1].value);p[1].value="";await connect()}catch(e){console.error(e);say("err",e)}};
   off.onclick=async()=>{const {au,auth}=await firebase();conn?.stop();conn=null;ready=false;await au.signOut(auth);say("")};
   d.append(m[0],p[0],on,off,statusEl);document.querySelector("nav").before(d);
   const label=()=>{sum.textContent=t("btn");m[0].firstChild.textContent=t("mail");p[0].firstChild.textContent=t("pw");on.textContent=t("on");off.textContent=t("off");say(status)};
   label();new MutationObserver(label).observe(document.documentElement,{attributeFilter:["lang"]});
-  stamp();connect().catch(e=>{console.error(e);say("err")});
+  stamp();connect().catch(e=>{console.error(e);say("err",e)});
   addEventListener("online",()=>connect().catch(console.error));
 }
 window.Sync={attach,joinForm};
