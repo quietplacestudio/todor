@@ -404,6 +404,26 @@ function sharpness(src){
   }
   return Math.round(sq/n-(sum/n)**2);
 }
+// Helligkeit: grau, Blaukanal oder oertliches Schwarz/Weiss
+function variant(img,width,mode){
+  const c=document.createElement("canvas");c.width=width;c.height=Math.round(width*img.height/img.width);
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data,W=c.width,H=c.height,g=new Uint8Array(W*H);
+  for(let i=0;i<g.length;i++)g[i]=mode==="grau"?.299*p[4*i]+.587*p[4*i+1]+.114*p[4*i+2]:p[4*i+2];
+  let out=g;
+  if(mode==="sw"){
+    const S=new Float64Array((W+1)*(H+1)),r=Math.round(W/60);
+    for(let y=0;y<H;y++){let row=0;for(let X=0;X<W;X++){row+=g[y*W+X];S[(y+1)*(W+1)+X+1]=S[y*(W+1)+X+1]+row}}
+    out=new Uint8Array(W*H);
+    for(let y=0;y<H;y++)for(let X=0;X<W;X++){
+      const x0=Math.max(0,X-r),x1=Math.min(W,X+r+1),y0=Math.max(0,y-r),y1=Math.min(H,y+r+1);
+      const mean=(S[y1*(W+1)+x1]-S[y0*(W+1)+x1]-S[y1*(W+1)+x0]+S[y0*(W+1)+x0])/((x1-x0)*(y1-y0));
+      out[y*W+X]=g[y*W+X]<mean*.82?0:255;
+    }
+  }
+  for(let i=0;i<out.length;i++){p[4*i]=p[4*i+1]=p[4*i+2]=out[i];p[4*i+3]=255}
+  x.putImageData(d,0,0);return c;
+}
 async function prepare(file,blue){
   const img=await createImageBitmap(file,{imageOrientation:"from-image"});
   const s=blue?2000/Math.max(img.width,img.height):Math.min(1,2400/Math.max(img.width,img.height));
@@ -424,12 +444,22 @@ async function read(side,source,camera){
     const {data}=await (side==="annex"?annexWorker:worker).recognize(image);
     $("raw").textContent=data.text;
     const found=side==="front"?parseFront(data.text):side==="back"?parseBack(data.text):side==="permit"?parsePermit(data.text):{};
-    // Namen fehlen: zweite Lesung mit anderer Bildaufbereitung, ergaenzt nur Luecken
-    if((side==="front"||side==="permit")&&!(found.last&&found.first)){
-      if(!annexWorker){annexWorker=await Tesseract.createWorker(["bul","eng"]);await annexWorker.setParameters({tessedit_pageseg_mode:"3"});}
-      const t2=(await annexWorker.recognize(await prepare(source,true))).data.text;
-      for(const [k,v] of Object.entries(side==="front"?parseFront(t2):parsePermit(t2)))if(v&&!found[k])found[k]=v;
-      data.text+="\n---\n"+t2;$("raw").textContent=data.text;
+    if(side==="front"||side==="permit"||side==="back"){
+      // mehrere Aufbereitungen lesen und zusammenfuehren; data.text ist die erste (alte) Lesung
+      if(!annexWorker)annexWorker=await Tesseract.createWorker(["bul","eng"]);
+      const parse=side==="front"?parseFront:side==="permit"?parsePermit:parseBack;
+      const good=n=>validEGN(n)||validLNC(n),img=await createImageBitmap(source,{imageOrientation:"from-image"});
+      const merge=r=>{for(const [k,v] of Object.entries(r))if(v&&(!found[k]||(k==="egn"&&!good(found[k])&&good(v))))found[k]=v};
+      for(const [width,mode,psm] of [[1400,"sw","3"],[2400,"blau","3"],[1400,"blau","11"]]){
+        if(side!=="back"&&found.last&&found.first&&good(found.egn)&&found.doc)break;
+        await annexWorker.setParameters({tessedit_pageseg_mode:psm});
+        const text=(await annexWorker.recognize(variant(img,width,mode))).data.text;
+        merge(parse(text));
+        merge(parse(text.replace(/(\d)[ \t](?=\d)/g,"$1")));
+        data.text+="\n---\n"+text;
+      }
+      await annexWorker.setParameters({tessedit_pageseg_mode:"3"});
+      $("raw").textContent=data.text;
     }
     const noName=(side==="front"||side==="permit")&&!(found.last&&found.first);
     if(!locked.has("egn")&&(validEGN(found.egn)||validLNC(found.egn))&&$("egn").value&&found.egn!==$("egn").value){locked.clear();for(const k of FIELDS)set(k,"");weapons=[];drawWeapons();clearSigs();}
