@@ -1,6 +1,6 @@
 // Diese Werte sind oeffentlich; geschuetzt wird durch Login, Regeln und Verschluesselung.
 window.FIREBASE={
-  apiKey:"HIER_DEN_VOLLSTAENDIGEN_apiKey_EINFUEGEN",
+  apiKey:"AIzaSyCV15aPa9PwqgrW3TmzA2vFoIlL4TzxgFA",
   authDomain:"todor-shots.firebaseapp.com",
   projectId:"todor-shots",
   storageBucket:"todor-shots.firebasestorage.app",
