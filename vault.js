@@ -18,7 +18,14 @@ const wrap=async(secret,raw)=>{const salt=rnd(16);return {salt:b64(salt),...awai
 const unwrap=async(secret,w)=>new Uint8Array(await unseal(await derive(secret,bin(w.salt)),w));
 const aes=raw=>crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
 const clean=k=>k.toUpperCase().replace(/[^A-Z2-9]/g,"");
-let meta,key,mem=new Map(),queue=Promise.resolve();
+let meta,key,rawKey,mem=new Map(),queue=Promise.resolve(),listener=()=>{};
+// Schnittstelle fuer den Abgleich
+const api={mem,keys:()=>({wp:meta.wp,wr:meta.wr}),onWrite:f=>listener=f,
+  seal:o=>seal(key,enc.encode(JSON.stringify(o))),open:async b=>JSON.parse(dec.decode(await unseal(key,b))),
+  mac:async s=>{const k=await crypto.subtle.importKey("raw",rawKey,{name:"HMAC",hash:"SHA-256"},false,["sign"]);return [...new Uint8Array(await crypto.subtle.sign("HMAC",k,enc.encode(s)))].map(x=>x.toString(16).padStart(2,"0")).join("")},
+  // neues Geraet uebernimmt den Schluessel des Kontos
+  adopt:async(w,secret)=>{let raw;try{raw=await unwrap(secret,w.wp)}catch{raw=await unwrap(clean(secret),w.wr)}
+    key=await aes(raw);await write({wp:w.wp,wr:w.wr,data:await seal(key,enc.encode("[]"))})}};
 const box=document.createElement("div");box.id="vault";
 document.head.insertAdjacentHTML("beforeend",`<style>#vault{position:fixed;inset:0;z-index:5000;background:#f4f6f8;overflow:auto;padding:1rem}#vault>*{display:block;width:100%;max-width:30rem;margin:.6rem auto}#vault input[type=checkbox]{display:inline;width:1.5rem;height:1.5rem}#vault code{font-size:1.3rem;word-spacing:.3rem;background:#fff;border:2px solid #000;padding:.6rem;user-select:all}</style>`);
 document.body.append(box);
@@ -34,13 +41,13 @@ function newPassword(title,raw,done){
   show(el("p",{textContent:title}),l1,l2,button(t("create"),async()=>{
     if(a.value.length<10||a.value!==b.value)return msg.textContent=t("short");
     await done(await wrap(a.value,raw));
-  }),msg,...(meta?[]:[restoreInput()]));
+  }),msg,...(meta?[]:[restoreInput(),...(window.Sync?[Sync.joinForm(api)]:[])]));
 }
 function setup(){
   const raw=rnd(32);
   newPassword(t("create"),raw,async wp=>{
     const abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",code=[...rnd(24)].map(x=>abc[x%32]).join("");
-    const wr=await wrap(code,raw);key=await aes(raw);
+    const wr=await wrap(code,raw);rawKey=raw;key=await aes(raw);
     const ok=el("input",{type:"checkbox"}),l=el("label",{textContent:" "+t("noted")});l.prepend(ok);
     show(el("p",{textContent:t("recT")}),el("code",{textContent:code.match(/.{4}/g).join(" ")}),l,button(t("go"),async()=>{
       if(!ok.checked)return;
@@ -59,7 +66,7 @@ async function save(){
   await write(meta);
 }
 async function load(raw){
-  key=await aes(raw);mem=new Map(JSON.parse(dec.decode(await unseal(key,meta.data))));
+  rawKey=raw;key=await aes(raw);mem.clear();for(const [k,v] of JSON.parse(dec.decode(await unseal(key,meta.data))))mem.set(k,v);
 }
 function login(){
   const [l,p]=field(t("pw")),msg=el("p",{className:"bad"});
@@ -81,7 +88,9 @@ function restoreInput(){
 }
 async function enter(){
   const P=Storage.prototype,{getItem,setItem,removeItem}=P,mine=(s,k)=>s===localStorage&&String(k).startsWith("range-");
-  const persist=()=>{queue=queue.then(save).catch(e=>{console.error(e);alert(t("fail"))})};
+  const flush=()=>{queue=queue.then(save).catch(e=>{console.error(e);alert(t("fail"))})};
+  const persist=()=>{flush();listener()};
+  api.persist=flush;
   P.getItem=function(k){return mine(this,k)?mem.get(k)??null:getItem.call(this,k)};
   P.setItem=function(k,v){if(!mine(this,k))return setItem.call(this,k,v);mem.set(k,String(v));persist()};
   P.removeItem=function(k){if(!mine(this,k))return removeItem.call(this,k);mem.delete(k);persist()};
@@ -95,6 +104,7 @@ async function enter(){
   backB.onclick=async()=>{await queue;const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(await read())],{type:"application/json"})),download:`sicherung-${new Date().toISOString().slice(0,10)}.json`});a.click()};
   bar.append(lockB,backB);document.querySelector("nav").before(bar);
   box.remove();render();
+  window.Sync?.attach(api);
   // nach 10 Minuten ohne Bedienung sperren
   let last=Date.now();
   for(const e of ["pointerdown","keydown","input"])addEventListener(e,()=>{if(Date.now()-last>6e5)location.reload();last=Date.now()},true);
