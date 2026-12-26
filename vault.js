@@ -20,7 +20,7 @@ const aes=raw=>crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","dec
 const clean=k=>k.toUpperCase().replace(/[^A-Z2-9]/g,"");
 let meta,key,mem=new Map(),queue=Promise.resolve();
 const box=document.createElement("div");box.id="vault";
-document.head.insertAdjacentHTML("beforeend",`<style>#vault{position:fixed;inset:0;z-index:5000;background:#f4f6f8;overflow:auto;padding:1rem}#vault>*{display:block;width:100%;max-width:30rem;margin:.6rem auto}#vault input[type=checkbox]{display:inline;width:1.5rem;height:1.5rem}#vault code{font-size:1.3rem;word-spacing:.3rem;background:#fff;border:2px solid #000;padding:.6rem;user-select:all}#words button{width:auto;display:inline-block;margin:.2rem;min-height:2.6rem}</style>`);
+document.head.insertAdjacentHTML("beforeend",`<style>#vault{position:fixed;inset:0;z-index:5000;background:#f4f6f8;overflow:auto;padding:1rem}#vault>*{display:block;width:100%;max-width:30rem;margin:.6rem auto}#vault input[type=checkbox]{display:inline;width:1.5rem;height:1.5rem}#vault code{font-size:1.3rem;word-spacing:.3rem;background:#fff;border:2px solid #000;padding:.6rem;user-select:all}</style>`);
 document.body.append(box);
 const el=(tag,props={})=>Object.assign(document.createElement(tag),props);
 const field=(label)=>{const l=el("label",{textContent:label}),i=el("input",{type:"password",autocomplete:"off"});l.append(i);return [l,i]};
@@ -86,11 +86,11 @@ async function enter(){
   P.setItem=function(k,v){if(!mine(this,k))return setItem.call(this,k,v);mem.set(k,String(v));persist()};
   P.removeItem=function(k){if(!mine(this,k))return removeItem.call(this,k);mem.delete(k);persist()};
   navigator.storage?.persist?.();
-  for(const src of ["db.js","permit.js","shoot.js","words.js"])
+  for(const src of ["db.js","permit.js","shoot.js","extra.js"])
     await new Promise((res,rej)=>document.body.append(el("script",{src,onload:res,onerror:rej})));
   const bar=el("div",{className:"bar"});bar.style.cssText="display:flex;gap:.5rem";
   const lockB=el("button"),backB=el("button");lockB.dataset.t="vLock";backB.dataset.t="vBackup";
-  for(const l in TX){T[l].vLock=TX[l].lock;T[l].vBackup=TX[l].backup;T[l].vWords=TX[l].words}
+  for(const l in TX){T[l].vLock=TX[l].lock;T[l].vBackup=TX[l].backup}
   lockB.onclick=async()=>{await queue;location.reload()};
   backB.onclick=async()=>{await queue;const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(await read())],{type:"application/json"})),download:`sicherung-${new Date().toISOString().slice(0,10)}.json`});a.click()};
   bar.append(lockB,backB);document.querySelector("nav").before(bar);

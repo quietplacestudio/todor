@@ -318,9 +318,9 @@ nav{position:sticky;top:0;z-index:20;background:#f4f6f8;padding:.4rem 0}
 <script src="parse.js"></script>
 <script>
 const T={
-bg:{title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",birth:"Дата на раждане",expiry:"Валидна до",nationality:"Гражданство",sharp:"Острота",reset:"Ново лице (изчисти всичко)",diag:"Диагноза без лични данни",lock:"Заключи полето",blurry:"Снимката изглежда размазана, снимайте отново",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",uiSize:"Размер:",uiLang:"Език:",uiSettings:"Настройки",expandSig:"⛶ Цял екран",shrinkSig:"✓ Готово"},
-de:{title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",reset:"Neue Person (alles leeren)",diag:"Diagnose ohne Personendaten",lock:"Feld sperren",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht",uiSize:"Größe:",uiLang:"Sprache:",uiSettings:"Einstellungen",expandSig:"⛶ Vollbild",shrinkSig:"✓ Fertig"},
-en:{title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match",uiSize:"Size:",uiLang:"Language:",uiSettings:"Settings",expandSig:"⛶ Fullscreen",shrinkSig:"✓ Done"}
+bg:{noName:"Имената не са разчетени: снимайте гърба или ги въведете.",title:"Тест: лична карта",snap:"Снимай",close:"Отказ",front:"Снимай лицевата страна",back:"Снимай гърба",raw:"Целият разпознат текст",last:"Фамилия",first:"Име",middle:"Презиме",egn:"ЕГН / ЛНЧ",doc:"№ на документа",address:"Адрес",birth:"Дата на раждане",expiry:"Валидна до",nationality:"Гражданство",sharp:"Острота",reset:"Ново лице (изчисти всичко)",diag:"Диагноза без лични данни",lock:"Заключи полето",blurry:"Снимката изглежда размазана, снимайте отново",reading:"Разпознаване…",done:"Готово. Проверете всяко поле.",fail:"Неуспешно. Проверете интернет връзката и снимайте отново.",uiSize:"Размер:",uiLang:"Език:",uiSettings:"Настройки",expandSig:"⛶ Цял екран",shrinkSig:"✓ Готово"},
+de:{noName:"Namen nicht erkannt: Rückseite fotografieren oder eintippen.",title:"Test: Personalausweis",snap:"Auslösen",close:"Abbrechen",front:"Vorderseite fotografieren",back:"Rückseite fotografieren",raw:"Gesamter erkannter Text",last:"Familienname",first:"Vorname",middle:"Vatersname",egn:"EGN / LNCh (Personenkennzahl)",doc:"Ausweisnummer",address:"Adresse",birth:"Geburtsdatum",expiry:"Gültig bis",nationality:"Staatsbürgerschaft",sharp:"Schärfe",reset:"Neue Person (alles leeren)",diag:"Diagnose ohne Personendaten",lock:"Feld sperren",blurry:"Bild wirkt unscharf, bitte neu fotografieren",reading:"Wird gelesen…",done:"Fertig. Bitte jedes Feld prüfen.",fail:"Fehlgeschlagen. Internet prüfen und neu fotografieren.",ok:"Nummer ist gültig",no:"Nummer prüfen: Die Prüfziffer passt nicht",uiSize:"Größe:",uiLang:"Sprache:",uiSettings:"Einstellungen",expandSig:"⛶ Vollbild",shrinkSig:"✓ Fertig"},
+en:{noName:"Names not recognised: photograph the back or type them.",title:"Test: ID card",snap:"Take photo",close:"Cancel",front:"Photograph the front",back:"Photograph the back",raw:"All recognised text",last:"Surname",first:"First name",middle:"Father's name",egn:"EGN / LNCh (personal number)",doc:"Document number",address:"Address",birth:"Date of birth",expiry:"Valid until",nationality:"Citizenship",sharp:"Sharpness",reset:"New person (clear all)",diag:"Diagnosis without personal data",lock:"Lock field",blurry:"The picture looks blurred, please take it again",reading:"Reading…",done:"Done. Please check every field.",fail:"Failed. Check the internet and take the photo again.",ok:"Number is valid",no:"Check the number: the check digit does not match",uiSize:"Size:",uiLang:"Language:",uiSettings:"Settings",expandSig:"⛶ Fullscreen",shrinkSig:"✓ Done"}
 };
 const $=id=>document.getElementById(id);
 let lang="bg",state="",annexWorker,worker,latin,bul,quality,frontText="";
@@ -424,6 +424,14 @@ async function read(side,source,camera){
     const {data}=await (side==="annex"?annexWorker:worker).recognize(image);
     $("raw").textContent=data.text;
     const found=side==="front"?parseFront(data.text):side==="back"?parseBack(data.text):side==="permit"?parsePermit(data.text):{};
+    // Namen fehlen: zweite Lesung mit anderer Bildaufbereitung, ergaenzt nur Luecken
+    if((side==="front"||side==="permit")&&!(found.last&&found.first)){
+      if(!annexWorker){annexWorker=await Tesseract.createWorker(["bul","eng"]);await annexWorker.setParameters({tessedit_pageseg_mode:"3"});}
+      const t2=(await annexWorker.recognize(await prepare(source,true))).data.text;
+      for(const [k,v] of Object.entries(side==="front"?parseFront(t2):parsePermit(t2)))if(v&&!found[k])found[k]=v;
+      data.text+="\n---\n"+t2;$("raw").textContent=data.text;
+    }
+    const noName=(side==="front"||side==="permit")&&!(found.last&&found.first);
     if(!locked.has("egn")&&(validEGN(found.egn)||validLNC(found.egn))&&$("egn").value&&found.egn!==$("egn").value){locked.clear();for(const k of FIELDS)set(k,"");weapons=[];drawWeapons();clearSigs();}
     $("anon").textContent=side+":\n"+anonymize(data.text);
     if(side==="annex"){
@@ -462,7 +470,7 @@ async function read(side,source,camera){
       $("raw").textContent+="\n---\n"+upper;
       $("anon").textContent+="\nMRZ:\n"+anonymize(mrz)+"\nTOP:\n"+anonymize(upper);
     }
-    state="done";lookup();
+    state=noName?"noName":"done";lookup();
     if(typeof markDirty==="function")markDirty();
   }catch(e){console.error(e);state="fail";}
   inputs.forEach(i=>i.disabled=false);render();
