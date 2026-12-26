@@ -75,7 +75,7 @@ function parseNames(lines){
 }
 // Namen stehen auf der Karte kyrillisch UND lateinisch: ueber die amtliche Umschrift paaren
 const TR={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sht",ъ:"a",ь:"y",ю:"yu",я:"ya"};
-const STOP=/^(РЕПУБЛИКА|БЪЛГАРИЯ|ЛИЧНА|КАРТА|REPUBLIC|BULGARIA|IDENTITY|CARD|BGR)$/;
+const STOP=/^(РЕПУБЛИКА|БЪЛГАРИЯ|ЛИЧНА|КАРТА|REPUBLIC|BULGARIA|IDENTITY|CARD|BGR|ЕВРОПЕЙСКИ|СЪЮЗ|EUROPEAN|UNION|УДОСТОВЕРЕНИЕ|ПРЕБИВАВАНЕ|CERTIFICATE|CITIZEN)$/;
 function translit(w){
   return w.toLowerCase().replace(/ия(?=$|-)/g,"ia").replace(/[а-я]/g,c=>TR[c]||c).toUpperCase();
 }
@@ -125,6 +125,77 @@ function matchNames(frontText,mrz){
   if(!out.middle){const m=findMiddle(frontText,mrz.last,mrz.first);if(m)out.middle=m;}
   return out;
 }
+// gedruckte Daten zuordnen: Geburt (ueber 14 Jahre her), Ausstellung (Vergangenheit), Gueltigkeit (Zukunft)
+function parseDates(text,now=new Date()){
+  const found=new Map();
+  for(const m of text.matchAll(/(?<!\d)([0-3]\d)[.,\/ ]([01]\d)[.,\/ ]((?:19|20)\d\d)(?!\d)/g)){
+    const d=new Date(+m[3],m[2]-1,+m[1]);
+    if(d.getDate()===+m[1]&&d.getMonth()===m[2]-1)found.set(+d,`${m[1]}.${m[2]}.${m[3]}`);
+  }
+  const all=[...found].sort((a,b)=>a[0]-b[0]),old=new Date(now.getFullYear()-14,now.getMonth(),now.getDate()),out={};
+  const birth=all.find(([t])=>t<old);if(birth)out.birth=birth[1];
+  const rest=all.filter(([t])=>t>=old),past=rest.filter(([t])=>t<=now),future=rest.filter(([t])=>t>now);
+  if(past.length)out.idIssued=past[0][1];
+  if(future.length)out.expiry=future[future.length-1][1];else if(past.length>1)out.expiry=past[past.length-1][1];
+  return out;
+}
+// Wert hinter der Beschriftung, sonst in den zwei Zeilen darunter
+function labelled(lines,label,value){
+  const i=lines.findIndex(l=>label.test(l));
+  if(i<0)return "";
+  const m=lines[i].match(label);
+  for(const l of [lines[i].slice(m.index+m[0].length),lines[i+1]||"",lines[i+2]||""]){
+    const v=l.match(value);if(v)return v[0].trim();
+  }
+  return "";
+}
+// Angaben nach Beschriftung, Vorder- und Rueckseite, bulgarisch und Aufenthaltskarte
+function parseLabels(text){
+  const lines=text.split("\n").map(l=>l.trim()).filter(Boolean),out={};
+  const DATE=/[0-3]\d[.,\/ ][01]\d[.,\/ ](?:19|20)\d\d/;
+  for(const [k,label] of [["birth",/date of birth|дата на раждане/i],["expiry",/date of expiry|валидност|валидна до/i],["idIssued",/date of issue|дата на издаване|издаден[ао] на/i]]){
+    const v=labelled(lines,label,DATE).replace(/[,\/ ]/g,"."),y=+v.slice(6),now=new Date().getFullYear();
+    if(v&&(k==="birth"?y<=now-14:k==="idIssued"?y<=now:y>=now-1))out[k]=v;
+  }
+  const nat=labelled(lines,/nationality|гражданство/i,/(?<![A-Za-zА-Яа-я])(?!SEX|DATE)([A-Z]{3}|[А-Я]{4,})(?![A-Za-zА-Яа-я])/);
+  if(nat)out.nationality=nat;
+  const cn=text.match(/(?<![\p{L}])([А-Я]{4,})\s*\/\s*[A-ZА-Я0-9]{3}/u);
+  if(cn&&/nationality|гражданство/i.test(text))out.nationality=cn[1];
+  if(/identity card|лична карта/i.test(text))out.nationality="БЪЛГАРИЯ";
+  if(/indefinite|безсрочен|[6b]e3cpouen/i.test(text))out.expiry="безсрочен";
+  const issuer=text.match(/(?<![А-Яа-я])(?:ОДМВР|СДВР|МВР|Дирекция ["„]?Миграция)(?:[ \-–]+[А-Я][А-Яа-я]+){0,3}(?: обл\.)?/);
+  if(issuer)out.idIssuer=issuer[0];
+  return out;
+}
+// lateinische Doppelgaenger in kyrillischen Zeilen ersetzen (EKEPT -> ЕКЕРТ)
+const LOOK={A:"А",B:"В",E:"Е",K:"К",M:"М",H:"Н",O:"О",P:"Р",C:"С",T:"Т",X:"Х",Y:"У"};
+const cyrillic=w=>w.replace(/[ABEKMHOPCTXY]/g,c=>LOOK[c]);
+// Aufenthaltskarte: kyrillische Namenszeile mit lateinischer darunter
+function cardNames(text){
+  const lines=text.split("\n").map(l=>l.trim()).filter(Boolean);
+  for(let i=0;i+1<lines.length;i++){
+    if(!/[А-Я]{3}/.test(lines[i]))continue;
+    const c=(lines[i].match(/(?<![\p{L}])[А-ЯABEKMHOPCTXY]{3,}(?:-[А-Я]{3,})?(?![\p{L}])/gu)||[]).map(cyrillic).filter(w=>!STOP.test(w));
+    const l=lines[i+1].match(/(?<![\p{L}])[A-Z]{3,}(?:-[A-Z]{3,})?(?![\p{L}])/gu)||[];
+    if(c.length<2||c.length>3||l.length<c.length||!c.some(w=>l.some(x=>similar(translit(w),x))))continue;
+    return {last:c[0],first:c[1],middle:c[2]||"",sure:1};
+  }
+  return {};
+}
+// Adresse der Ausweisrueckseite: Oblast, Obschtina mit Ort, Strasse
+function cardAddress(text){
+  const lines=text.split("\n").map(l=>l.trim()).filter(Boolean);
+  const i=lines.findIndex(l=>/обл\.\s*[А-Я]{4}/.test(l));
+  if(i<0)return {};
+  const out=["обл. "+lines[i].match(/обл\.\s*([А-Я]{4,}(?: [А-Я]{4,})?)/)[1]];let score=1;
+  const m=(lines[i+1]||"").match(/общ\.\s*([А-Я-]{3,})\s*(?:([^\sА-Я]{0,2}[А-Яа-я¢£«]{0,2})\s*\.\s*)?([А-Я]{3,}(?: [А-Я]{3,})?)?/);
+  if(m){
+    out.push("общ. "+m[1]+(m[3]?` ${/гр/i.test(m[2]||"")?"гр.":"с."} ${m[3]}`:""));score+=m[3]?2:1;
+    const st=(lines[i+2]||"").match(/(?<![\p{L}])(бул|ул|ж\.?\s?к|кв|пл)\.\s*([^|:;_=<]+?\d+[А-Я]?)(?![\d\p{L}])/iu);
+    if(st){out.push(`${st[1].toLowerCase()}. ${st[2].toUpperCase()}`);score++;}
+  }
+  return {address:out.join(", "),ascore:score};
+}
 function parseFront(text){
   const lines=text.split("\n").map(l=>l.trim()).filter(Boolean);
   const nums=text.match(/(?<!\d)\d{9,10}(?!\d)/g)||[];
@@ -133,7 +204,8 @@ function parseFront(text){
   const after=label=>{
     const i=lines.findIndex(l=>label.test(l));
     if(i<0)return "";
-    for(const l of lines.slice(i+1,i+4)){
+    const at=lines[i].match(label);
+    for(const l of [lines[i].slice(at.index+at[0].length),...lines.slice(i+1,i+4)]){
       const m=l.match(/(?<![А-Яа-я])[А-Я]{2,}(?:-[А-Я]{2,})?(?![А-Яа-я])/);
       if(m)return m[0];
     }
@@ -146,7 +218,10 @@ function parseFront(text){
     egn:tens.find(n=>validEGN(n)||validLNC(n))||tens[0]||"",
     doc:nums.find(n=>n.length===9)||"",
     ...parseNames(lines),
-    ...pairNames(text)
+    ...pairNames(text),
+    ...parseDates(text),
+    ...parseLabels(text),
+    ...cardNames(text)
   };
   out.middle=out.middle||findMiddle(text,out.last,out.first);
   return out;
@@ -164,7 +239,7 @@ function parseBack(text){
   let i=lines.findIndex(l=>has(l,"обл|общ|о6л|о6щ"));
   if(i<0){
     const label=lines.findIndex(l=>/адрес|Residence/i.test(l));
-    if(label<0)return {address:""};
+    if(label<0)return {address:"",...parseDates(text),...parseLabels(text),...cardAddress(text)};
     i=label+1;
   }else if(!has(lines[i],"обл|о6л")&&i>0){
     // Oblast-Zeile darueber, deren "обл." falsch gelesen wurde
@@ -181,7 +256,7 @@ function parseBack(text){
     if(c)out.push(c);
     village=village||has(l,"гр|с(?=\\.)");
   }
-  return {address:trimAddress(out.join(", "))};
+  return {address:trimAddress(out.join(", ")),...parseDates(text),...parseLabels(text),...cardAddress(text)};
 }
 // Struktur behalten, Inhalt unkenntlich machen (zum Weitergeben bei Fehlern)
 function anonymize(text){
@@ -189,4 +264,4 @@ function anonymize(text){
   return text.replace(/[A-Za-zА-Яа-я]+|\d/g,w=>/^\d$/.test(w)?"9":keep.test(w)?w:
     w.replace(/[A-Z]/g,"A").replace(/[a-z]/g,"a").replace(/[А-Я]/g,"Я").replace(/[а-я]/g,"я"));
 }
-if(typeof module!=="undefined")module.exports={validEGN,validLNC,checkDigit,parseMRZ,parseFront,parseBack,pairNames,matchNames,findMiddle,anonymize};
+if(typeof module!=="undefined")module.exports={validEGN,validLNC,checkDigit,parseMRZ,parseFront,parseBack,pairNames,matchNames,findMiddle,anonymize,parseDates};

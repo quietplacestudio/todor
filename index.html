@@ -432,6 +432,7 @@ async function prepare(file,blue){
   if(blue){const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2];x.putImageData(d,0,0);}
   return c;
 }
+let fullAddress=0;
 async function read(side,source,camera){
   const inputs=["front","back","permit","annex"].map($);inputs.forEach(i=>i.disabled=true);
   state="reading";render();
@@ -449,18 +450,25 @@ async function read(side,source,camera){
       if(!annexWorker)annexWorker=await Tesseract.createWorker(["bul","eng"]);
       const parse=side==="front"?parseFront:side==="permit"?parsePermit:parseBack;
       const good=n=>validEGN(n)||validLNC(n),img=await createImageBitmap(source,{imageOrientation:"from-image"});
-      const merge=r=>{for(const [k,v] of Object.entries(r))if(v&&(!found[k]||(k==="egn"&&!good(found[k])&&good(v))))found[k]=v};
+      const names=["last","first","middle"],count=r=>names.filter(k=>r[k]).length;
+      // Namen gemeinsam aus der vollstaendigsten Lesung uebernehmen
+      const merge=r=>{
+        if(r.sure?!found.sure:!found.sure&&count(r)>count(found)){for(const k of names)found[k]=r[k]||"";found.sure=r.sure}
+        if((r.ascore||0)>(found.ascore||0)){found.address=r.address;found.ascore=r.ascore}
+        if(/[А-Я]/.test(r.nationality)&&!/[А-Я]/.test(found.nationality||""))found.nationality=r.nationality;for(const [k,v] of Object.entries(r))if(v&&(!found[k]||(k==="egn"&&!good(found[k])&&good(v))))found[k]=v};
       for(const [width,mode,psm] of [[1400,"sw","3"],[2400,"blau","3"],[1400,"blau","11"]]){
-        if(side!=="back"&&found.last&&found.first&&good(found.egn)&&found.doc)break;
+        if(side!=="back"&&(side!=="front"||found.sure)&&found.last&&found.first&&good(found.egn)&&found.doc)break;
         await annexWorker.setParameters({tessedit_pageseg_mode:psm});
         const text=(await annexWorker.recognize(variant(img,width,mode))).data.text;
         merge(parse(text));
         merge(parse(text.replace(/(\d)[ \t](?=\d)/g,"$1")));
+        if(side==="back"){const {birth,expiry,doc,egn}=parseMRZ(text);Object.assign(found,JSON.parse(JSON.stringify({birth,expiry,doc,egn})));}
         data.text+="\n---\n"+text;
       }
       await annexWorker.setParameters({tessedit_pageseg_mode:"3"});
       $("raw").textContent=data.text;
     }
+    fullAddress=found.ascore||0;delete found.sure;delete found.ascore;
     const noName=(side==="front"||side==="permit")&&!(found.last&&found.first);
     if(!locked.has("egn")&&(validEGN(found.egn)||validLNC(found.egn))&&$("egn").value&&found.egn!==$("egn").value){locked.clear();for(const k of FIELDS)set(k,"");weapons=[];drawWeapons();clearSigs();}
     $("anon").textContent=side+":\n"+anonymize(data.text);
@@ -488,7 +496,8 @@ async function read(side,source,camera){
       const code=parseMRZ(mrz);
       for(const [k,v] of Object.entries({...code,...matchNames(frontText,code)})){
         const keepEgn=k==="egn"&&(validEGN($(k).value)||validLNC($(k).value));
-        if(v&&!keepEgn)set(k,v);
+        const keepName=["last","first","middle"].includes(k)&&/[А-Я]/.test($(k).value);
+        if(v&&!keepEgn&&!keepName)set(k,v);
       }
       bul=bul||await Tesseract.createWorker("bul");
       const top=document.createElement("canvas");
@@ -496,7 +505,7 @@ async function read(side,source,camera){
       top.getContext("2d").drawImage(image,0,0);
       const upper=(await bul.recognize(top)).data.text;
       const {address}=parseBack(upper);
-      if(address)set("address",address);
+      if(address&&!fullAddress)set("address",address);
       $("raw").textContent+="\n---\n"+upper;
       $("anon").textContent+="\nMRZ:\n"+anonymize(mrz)+"\nTOP:\n"+anonymize(upper);
     }
