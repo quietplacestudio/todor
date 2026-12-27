@@ -31,3 +31,48 @@ new MutationObserver(()=>{
 }).observe($("front"),{attributeFilter:["disabled"]});
 // neue Kaliber beim Speichern eines Kunden in die Liste aufnehmen
 $("save").addEventListener("click",()=>weapons.forEach(w=>addCal(w.caliber)));
+
+// Eintraege des gewaehlten Monats: ansehen, Anzahl/Datum aendern, loeschen
+Object.assign(T.bg,{entries:"Записи за месеца",more:"Покажи още",delE:"Да се изтрие ли записът?",qtyQ:"Брой",dateQ:"Дата (ДД.ММ.ГГГГ)",incoming:"Доставка",edit:"Промени"});
+Object.assign(T.de,{entries:"Einträge des Monats",more:"Mehr anzeigen",delE:"Diesen Eintrag löschen?",qtyQ:"Anzahl",dateQ:"Datum (TT.MM.JJJJ)",incoming:"Zugang",edit:"Ändern"});
+Object.assign(T.en,{entries:"Entries of the month",more:"Show more",delE:"Delete this entry?",qtyQ:"Quantity",dateQ:"Date (DD.MM.YYYY)",incoming:"Delivery",edit:"Edit"});
+let logLimit=20;
+$("log").insertAdjacentHTML("beforebegin",'<details id="logBox"><summary></summary></details>');
+$("logBox").append($("log"));
+document.head.insertAdjacentHTML("beforeend",'<style>#log .entry{border-bottom:2px solid #cbd5e1;padding:.4rem 0}#log .entry img{height:32px;border:1px solid #000;background:#fff;margin-right:.4rem}#log .entry div{display:flex;gap:.5rem}#log .entry button{flex:1}</style>');
+function change(key,index,remove){
+  const list=key==="range-shots"?shots():moves(),e=list[index],qty=key==="range-shots"?"rounds":"qty";
+  if(!e)return;
+  if(remove){
+    if(!confirm(`${T[lang].delE}\n${bgDate(isoOf(e))} · ${e.caliber} · ${e[qty]}`))return;
+    list.splice(index,1);
+  }else{
+    const n=prompt(T[lang].qtyQ,e[qty]);if(n===null)return;
+    const d=prompt(T[lang].dateQ,bgDate(isoOf(e)));if(d===null)return;
+    const m=d.trim().match(/^(\d\d)\.(\d\d)\.(\d{4})$/);
+    if(!(Number(n)>0)||!m||day(new Date(+m[3],m[2]-1,+m[1]))!==`${m[3]}-${m[2]}-${m[1]}`)return;
+    e[qty]=Number(n);e.iso=`${m[3]}-${m[2]}-${m[1]}`;if(e.date)e.date=d.trim();
+  }
+  moves();store(key,list);drawShoot();
+}
+function drawLog(){
+  const box=$("log");if(!$("logBox"))return;
+  box.textContent="";
+  const month=$("month").value;
+  const all=[...shots().map((e,i)=>({e,i,key:"range-shots",text:`${e.last} ${e.first} · ${T[lang][e.sale?"sell":"shoot"]} · ${e.weapon} · ${e.caliber} · ${e.rounds}`})),
+    ...moves().map((e,i)=>({e,i,key:"range-moves",text:`${T[lang].incoming}: ${e.supplier} · ${e.caliber} · +${e.qty}`}))]
+    .filter(x=>isoOf(x.e).startsWith(month)).sort((a,b)=>isoOf(b.e).localeCompare(isoOf(a.e))||b.i-a.i);
+  $("logBox").firstElementChild.textContent=`${T[lang].entries} (${all.length})`;
+  const button=(label,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;return b};
+  for(const x of all.slice(0,logLimit)){
+    const row=document.createElement("div"),p=document.createElement("p"),bar=document.createElement("div");
+    row.className="entry";p.textContent=`${bgDate(isoOf(x.e))} · ${x.text}`;
+    for(const src of [x.e.buyerSig,x.e.sellerSig])if(src){const img=new Image();img.src=src;p.append(img)}
+    bar.append(button("✎ "+T[lang].edit,()=>change(x.key,x.i)),button("✕",()=>change(x.key,x.i,true)));
+    row.append(p,bar);box.append(row);
+  }
+  if(all.length>logLimit)box.append(button(T[lang].more,()=>{logLimit+=20;drawLog()}));
+}
+$("month").addEventListener("change",()=>{logLimit=20;drawLog()});
+new MutationObserver(drawLog).observe(document.documentElement,{attributeFilter:["lang"]});
+drawLog();

@@ -121,29 +121,7 @@ function drawShoot(){
     const c=list[sel.value]?.caliber;
     $(av).textContent=c?`${T[lang].stock} ${cal(c)}: ${balance(c)??"?"}${calList().includes(cal(c))?"":" ("+T[lang].unknown+")"}`:"";
   }
-  const log=$("log");log.textContent="";
-  for(const e of shots().slice(-30).reverse()){
-    const p=document.createElement("p");
-    p.textContent=`${e.date} · ${e.last} ${e.first} · ${T[lang][e.sale?"sell":"shoot"]} · ${e.weapon} · ${e.caliber} · ${e.rounds}`;
-    if(e.buyerSig||e.sellerSig){
-      const box=document.createElement("div");
-      box.style.display="flex";box.style.gap="0.5rem";box.style.marginTop="0.3rem";
-      if(e.buyerSig){
-        const img=document.createElement("img");
-        img.src=e.buyerSig;img.title=T[lang][e.sale?"sigBuyer":"sigShooter"];
-        img.style.height="32px";img.style.border="1px solid #000";img.style.background="#fff";
-        box.append(img);
-      }
-      if(e.sellerSig){
-        const img=document.createElement("img");
-        img.src=e.sellerSig;img.title=T[lang][e.sale?"sigSeller":"sigStaff"];
-        img.style.height="32px";img.style.border="1px solid #000";img.style.background="#fff";
-        box.append(img);
-      }
-      p.append(box);
-    }
-    log.append(p);
-  }
+  if(typeof drawLog==="function")drawLog();
   const rows=ledger(),box=$("stock");box.textContent="";
   for(const c of new Set([...calList(),...rows.map(r=>r.caliber)])){
     const n=rows.filter(r=>calKey(r.caliber)===calKey(c)).pop()?.balance;
