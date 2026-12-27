@@ -76,3 +76,6 @@ function drawLog(){
 $("month").addEventListener("change",()=>{logLimit=20;drawLog()});
 new MutationObserver(drawLog).observe(document.documentElement,{attributeFilter:["lang"]});
 drawLog();
+
+// sichtbare Versionsnummer zum Nachpruefen
+document.querySelector("#settingsExpander .settings-content")?.insertAdjacentHTML("beforeend",'<p id="appVersion">Version 19</p>');
