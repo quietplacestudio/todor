@@ -14,3 +14,20 @@ const remind=()=>{const last=Number(localStorage.getItem("range-backup")||0);$("
 // der Sicherungsknopf entsteht erst nach diesem Skript
 document.addEventListener("click",e=>{if(e.target.dataset?.t==="vBackup"){localStorage.setItem("range-backup",String(Date.now()));remind()}});
 addEventListener("hashchange",remind);remind();render();
+
+// Einheitliche Knoepfe in den Einstellungen
+document.head.insertAdjacentHTML("beforeend",`<style>.app-set{display:flex;flex-wrap:wrap;gap:.5rem;width:100%}
+.app-set>button,.app-set>a,.app-set>details,.app-set summary{flex:1 1 100%}
+.app-set button,.app-set a,.app-set summary{font:inherit;font-weight:700;text-align:center;min-height:2.9rem;padding:.6rem;border:2px solid #1e40af;border-radius:.6rem;background:#fff;color:#1e40af;text-decoration:none;box-shadow:none}
+.app-set details{padding:0;border:0;background:none}.app-set details input{width:100%}.app-set details button{width:100%;margin-top:.4rem}
+#busy{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#busy[hidden]{display:none}#busy div{background:#c40000;color:#fff;font-size:1.8rem;font-weight:700;padding:1.5rem 2.5rem;border-radius:1rem;text-align:center;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;transform:scale(1.06)}}</style>`);
+// rotes "Bitte warten", solange gelesen wird (die Fotoknoepfe sind dann gesperrt)
+document.body.insertAdjacentHTML("beforeend",'<div id="busy" role="alert" hidden><div></div></div>');
+new MutationObserver(()=>{
+  $("busy").firstChild.textContent={bg:"Моля, изчакайте…",de:"Bitte warten…",en:"Please wait…"}[lang];
+  $("busy").hidden=!$("front").disabled;
+}).observe($("front"),{attributeFilter:["disabled"]});
+// neue Kaliber beim Speichern eines Kunden in die Liste aufnehmen
+$("save").addEventListener("click",()=>weapons.forEach(w=>addCal(w.caliber)));

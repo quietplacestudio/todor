@@ -105,6 +105,14 @@ async function enter(){
   bar.append(lockB,backB);document.querySelector("nav").before(bar);
   box.remove();render();
   window.Sync?.attach(api);
+  const content=document.querySelector("#settingsExpander .settings-content");
+  if(content){
+    const row=(...items)=>{const r=el("div",{className:"setting-item app-set"});r.append(...items);content.append(r)};
+    row(...bar.children);bar.remove();
+    const sync=[...document.querySelectorAll("body details")].find(d=>!d.id&&d.querySelector("input[type=email]"));
+    if(sync)row(sync);
+    const help=document.querySelector('a[href="help.html"]');if(help)row(help);
+  }
   // nach 10 Minuten ohne Bedienung sperren
   let last=Date.now();
   for(const e of ["pointerdown","keydown","input"])addEventListener(e,()=>{if(Date.now()-last>6e5)location.reload();last=Date.now()},true);

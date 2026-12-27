@@ -44,6 +44,11 @@ function ledger(){
   return rows;
 }
 const balance=c=>ledger().filter(r=>calKey(r.caliber)===calKey(c)).pop()?.balance;
+function addCal(c){
+  if(!calKey(c)||calList().some(x=>calKey(x)===calKey(c)))return;
+  store("range-cals",[...calList(),String(c).trim()]);
+  if($("cals"))$("cals").value=calList().join("\n");
+}
 const own=()=>store("range-own")||[];
 const guns=()=>[...weapons,...own().map(w=>({...w,rental:true}))];
 const label=w=>`${w.rental?"От стрелбище: ":""}${w.make||"?"} · ${w.caliber||"?"} · ${w.serial||"?"}`;
@@ -179,6 +184,7 @@ function book(sale){
   const sellerSig=sigPads[sKey]?sigPads[sKey].toDataURL():"";
   const e=Object.fromEntries(FIELDS.map(k=>[k,$(k).value])),iso=day(new Date()),all=shots();
   Object.assign(e,{iso,date:bgDate(iso),nr:sale?"":Math.max(0,...all.map(x=>x.nr||0))+1,weapon:w.make,serial:w.serial,caliber:cal(w.caliber),short:!!w.short,rental:!!w.rental,rounds:n,sale,buyerSig,sellerSig});
+  addCal(w.caliber);
   moves(); // Anfangsbestand vor dem ersten neuen Eintrag uebernehmen
   try{store("range-shots",[...all,e])}catch(err){console.error(err);return msg("full",out)}
   if(sigPads[bKey])sigPads[bKey].clear();
