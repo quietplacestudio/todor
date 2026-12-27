@@ -176,9 +176,18 @@ function cardNames(text){
   for(let i=0;i+1<lines.length;i++){
     if(!/[А-Я]{3}/.test(lines[i]))continue;
     const c=(lines[i].match(/(?<![\p{L}])[А-ЯABEKMHOPCTXY]{3,}(?:-[А-Я]{3,})?(?![\p{L}])/gu)||[]).map(cyrillic).filter(w=>!STOP.test(w));
-    const l=lines[i+1].match(/(?<![\p{L}])[A-Z]{3,}(?:-[A-Z]{3,})?(?![\p{L}])/gu)||[];
+    const l=lines.slice(i+1,i+4).join(" ").match(/(?<![\p{L}])[A-Z]{3,}(?:-[A-Z]{3,})?(?![\p{L}])/gu)||[];
     if(c.length<2||c.length>3||l.length<c.length||!c.some(w=>l.some(x=>similar(translit(w),x))))continue;
     return {last:c[0],first:c[1],middle:c[2]||"",sure:1};
+  }
+  return {};
+}
+// Ausschnitt mit den Namen: eine Zeile, die nur aus 2-3 kyrillischen Woertern besteht
+function zoneNames(text){
+  for(const raw of text.split("\n")){
+    if(!/[А-Я]{3}/.test(raw))continue;
+    const w=raw.replace(/[^\p{L}\- ]/gu," ").split(/\s+/).filter(x=>x.length>2).map(cyrillic);
+    if((w.length===2||w.length===3)&&w.every(x=>/^[А-Я\-]+$/.test(x)&&!STOP.test(x)))return {last:w[0],first:w[1],middle:w[2]||"",sure:1};
   }
   return {};
 }
@@ -191,8 +200,11 @@ function cardAddress(text){
   const m=(lines[i+1]||"").match(/общ\.\s*([А-Я-]{3,})\s*(?:([^\sА-Я]{0,2}[А-Яа-я¢£«]{0,2})\s*\.\s*)?([А-Я]{3,}(?: [А-Я]{3,})?)?/);
   if(m){
     out.push("общ. "+m[1]+(m[3]?` ${/гр/i.test(m[2]||"")?"гр.":"с."} ${m[3]}`:""));score+=m[3]?2:1;
-    const st=(lines[i+2]||"").match(/(?<![\p{L}])(бул|ул|ж\.?\s?к|кв|пл)\.\s*([^|:;_=<]+?\d+[А-Я]?)(?![\d\p{L}])/iu);
-    if(st){out.push(`${st[1].toLowerCase()}. ${st[2].toUpperCase()}`);score++;}
+    for(const l of lines.slice(i+2,i+5)){
+      if(/Height|Ръст|<</i.test(l))break;
+      const st=l.match(/(?<![\p{L}])(бул|6ул|бyл|ул|yл|ж\.?\s?к|кв|пл)\s*[.,:]?\s*([А-Я"„][^|:;_=<]*?\d+[А-Я]?)(?![\d\p{L}])/iu);
+      if(st){out.push(`${st[1].toLowerCase().replace("6","б").replace(/y/g,"у")}. ${st[2].toUpperCase()}`);score++;break;}
+    }
   }
   return {address:out.join(", "),ascore:score};
 }
