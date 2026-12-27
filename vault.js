@@ -95,8 +95,8 @@ async function enter(){
   P.setItem=function(k,v){if(!mine(this,k))return setItem.call(this,k,v);mem.set(k,String(v));persist()};
   P.removeItem=function(k){if(!mine(this,k))return removeItem.call(this,k);mem.delete(k);persist()};
   navigator.storage?.persist?.();
-  await Promise.all(["db.js","permit.js","shoot.js","extra.js"].map(f=>fetch(f,{cache:"no-cache"}).catch(()=>{})));
-  for(const src of ["db.js","permit.js","shoot.js","extra.js"])
+  await Promise.all(["db.js","permit.js","shoot.js","extra.js","check.js"].map(f=>fetch(f,{cache:"no-cache"}).catch(()=>{})));
+  for(const src of ["db.js","permit.js","shoot.js","extra.js","check.js"])
     await new Promise((res,rej)=>document.body.append(el("script",{src,onload:res,onerror:rej})));
   const bar=el("div",{className:"bar"});bar.style.cssText="display:flex;gap:.5rem";
   const lockB=el("button"),backB=el("button");lockB.dataset.t="vLock";backB.dataset.t="vBackup";

@@ -504,6 +504,7 @@ async function read(side,source,camera){
       list.sort((a,b)=>(a.no||99)-(b.no||99));
       weapons=mergeWeapons(weapons,list);drawWeapons();
     }
+    window.checkScan?.(side,found,data.text);
     if(side==="front"){frontText=data.text;for(const k of FIELDS)set(k,"");}
     for(const [k,v] of Object.entries(found))if(v)set(k,v);
     if(side==="back"){

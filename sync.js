@@ -1,7 +1,7 @@
 // Abgleich ueber Firestore. In die Cloud gehen nur verschluesselte Datensaetze und die verpackten Schluessel.
 (()=>{
 const V="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
-const ARR=["range-shots","range-moves","range-own","range-customers"],ONE=["range-cals","range-eik","range-kind2"];
+const ARR=["range-shots","range-moves","range-own","range-customers","range-checks"],ONE=["range-cals","range-eik","range-kind2","range-cfg"];
 const TX={bg:{btn:"Синхронизация",mail:"Имейл",pw:"Парола за профила (различна от паролата на приложението)",on:"Свържи",off:"Прекъсни",ok:"Синхронизирано",wait:"Изпращане…",err:"Грешка при синхронизация",key:"Това устройство има друг ключ. Изчистете данните му и изберете „Свържи ново устройство“.",join:"Свържи ново устройство",vpw:"Парола на приложението или ключ за възстановяване"},
 de:{btn:"Abgleich",mail:"E-Mail",pw:"Konto-Passwort (nicht das App-Passwort)",on:"Verbinden",off:"Trennen",ok:"Abgeglichen",wait:"Wird gesendet…",err:"Fehler beim Abgleich",key:"Dieses Gerät hat einen anderen Schlüssel. Websitedaten löschen und „Neues Gerät verbinden“ wählen.",join:"Neues Gerät verbinden",vpw:"App-Passwort oder Wiederherstellungsschlüssel"},
 en:{btn:"Sync",mail:"E-mail",pw:"Account password (not the app password)",on:"Connect",off:"Disconnect",ok:"Synced",wait:"Sending…",err:"Sync error",key:"This device has a different key. Clear its site data and choose “Connect new device”.",join:"Connect new device",vpw:"App password or recovery key"}};
