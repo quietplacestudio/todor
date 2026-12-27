@@ -495,6 +495,13 @@ async function read(side,source,camera){
       await annexWorker.setParameters({tessedit_pageseg_mode:"3"});
       list=mergeWeapons(list,parseAnnex(second));
       $("anon").textContent+="\n---\n"+anonymize(second);
+      const photo=await createImageBitmap(source,{imageOrientation:"from-image"});
+      for(const [width,mode] of [[1400,"blau"],[2400,"sw"]]){
+        await annexWorker.setParameters({tessedit_pageseg_mode:"6"});
+        list=mergeWeapons(list,parseAnnex((await annexWorker.recognize(variant(photo,width,mode))).data.text));
+      }
+      await annexWorker.setParameters({tessedit_pageseg_mode:"3"});
+      list.sort((a,b)=>(a.no||99)-(b.no||99));
       weapons=mergeWeapons(weapons,list);drawWeapons();
     }
     if(side==="front"){frontText=data.text;for(const k of FIELDS)set(k,"");}

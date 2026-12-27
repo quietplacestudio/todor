@@ -27,23 +27,39 @@ function parseAnnex(text){
   // Art (B/C) und Seriennummer duerfen fehlen, eines von beiden muss da sein
   const row=/^\W*(?:\d{1,4}\s+){0,2}(?:([BCВС€(])\s+)?(.+?)\s+(\d{1,2}(?:[.,]\d+)?\s*[XxХх]\s*\d{2}|22\s*L[RrК]|\.?(?:357|44)(?:\s*(?:MAG\S*|REM\S*))?|\.?(?:223|243|270|300|308)(?:\s*(?:WIN|REM|WSM|MAG)\S*)?|30-06|6[.,]35|7[.,]65|12|16|20)(?=\s|$)(?:\s+([A-ZА-Я0-9-]{4,}))?/;
   // Zeile mit Art und Seriennummer, aber unlesbarem Kaliber: trotzdem uebernehmen
-  const rest=/^\W*(?:\d{1,4}\s+){0,2}([BCВС])\s+([A-Z].*?)\s+()([A-Z0-9-]{6,})(?:\s+\S)?$/;
-  return text.split("\n").map(l=>{const t=l.replace(/[|\[\]_]/g," ").trim();return t.match(row)||t.match(rest)}).filter(m=>m&&(m[1]||m[4])).map(m=>{
+  const rest=/^\W*(?:\d{1,4}\s+){0,2}([BCВС])\s+([A-Z].*?)\s+()([A-Z0-9-]{4,})(?:\s+\S)?$/;
+  const bare=/^\W*[1-9]\s+[23]\s+([BCВС])\s+([A-Z][A-Z0-9 .\/-]{3,})()()/;
+  return text.split("\n").map(l=>{const t=l.replace(/[|\[\]_]/g," ").trim();const m=t.match(row)||t.match(rest)||t.match(bare);if(m)m.no=+(t.match(/^\W*([1-9])\s+[23]\s/)||[])[1]||0;return m}).filter(m=>m&&(m[1]||m[4])).map(m=>{
     const kind=(m[1]||"").replace("В","B");
     // ohne erkannte Art: nach Kaliber schaetzen
     // Flinten- und Buechsenkaliber sind nie Pistole/Revolver, auch nicht bei B
     const longGun=/^\.?(12|16|20|223|243|270|300|308|30-06)(?!\d)/.test(m[3]);
     const short=longGun?false:kind?kind==="B":/^(9\s*[XxХх]|\.?357|\.?44|7[.,]62\s*[XxХх]\s*25|6[.,]35|7[.,]65)/.test(m[3]);
-    return {short,make:m[2].replace(/\s*\/\s*$/,"").trim(),caliber:m[3],serial:m[4]||""};
+    return {no:m.no,short,make:m[2].replace(/^(?:[I1l]\s+)?(?:[23]\s*)?[BВ]\s+/,"").replace(/^(?:ISIG)/,"SIG").replace(/\s+[^A-Z0-9]*[a-zа-я"”|].*$/,"").replace(/\s*\/\s*$/,"").trim(),caliber:m[3],serial:m[4]||""};
   });
 }
-// gleiche Waffe: gleiche Nummer, oder ein Lesefehler bei gleichem Kaliber
+// Gleiche Waffe trotz Lesefehlern? Zeilennummer, Seriennummer oder Modellbezeichnung
+function sameWeapon(a,b){
+  if(a.no&&b.no)return a.no===b.no;
+  if(a.caliber&&b.caliber&&a.caliber!==b.caliber)return false;
+  const da=(a.serial||"").replace(/\D/g,""),db=(b.serial||"").replace(/\D/g,"");
+  for(let i=0;i+5<=da.length;i++)if(db.includes(da.slice(i,i+5)))return true;
+  if(da.length>=4&&db.length>=4&&(db.startsWith(da)||da.startsWith(db)))return true;
+  if(da.length>=6&&db.length>=6)return false; // zwei verschiedene Nummern
+  const tok=w=>((w.make||"").toUpperCase().match(/[A-Z0-9]{4,}/g)||[]);
+  return tok(a).some(x=>tok(b).some(y=>x.includes(y)||y.includes(x)));
+}
+// weniger Zeichensalat ist besser
+const makeScore=m=>(m.match(/[A-Z]/g)||[]).length-2*(m.match(/[^A-Z0-9 .\/\-]/g)||[]).length-(m.match(/[a-zа-яА-Я]/g)||[]).length;
 function mergeWeapons(old,found){
-  const out=old.map(w=>({...w}));
-  for(const n of found){
-    const hit=out.find(w=>n.serial&&w.serial?w.serial===n.serial||(w.caliber===n.caliber&&distance(w.serial,n.serial)<=1):w.caliber===n.caliber&&distance(w.make||"",n.make)<=3);
-    if(!hit)out.push({...n});
-    else for(const k of ["make","caliber","serial"])if(!hit[k])hit[k]=n[k];
+  const out=[];
+  for(const n of [...old,...found]){
+    const hit=out.find(w=>sameWeapon(w,n));
+    if(!hit){out.push({...n});continue}
+    for(const k of ["no","caliber"])if(!hit[k])hit[k]=n[k];
+    if((n.serial||"").length>(hit.serial||"").length)hit.serial=n.serial;
+    if(makeScore(n.make||"")>makeScore(hit.make||""))hit.make=n.make;
+    hit.short=hit.short||n.short;
   }
   return out;
 }
@@ -61,6 +77,9 @@ function drawWeapons(){
     const del=document.createElement("button");del.textContent="✕";del.onclick=()=>{weapons.splice(weapons.indexOf(w),1);drawWeapons();if(typeof markDirty==="function")markDirty();};
     set.append(del);box.append(set);
   });
+  const nos=weapons.map(w=>w.no||0),max=Math.max(0,...nos);
+  const gaps=nos.every(Boolean)?Array.from({length:max},(_,i)=>i+1).filter(i=>!nos.includes(i)):[];
+  if(gaps.length){const p=document.createElement("p");p.className="bad";p.textContent=`${{bg:"Липсва ред",de:"Es fehlt Zeile",en:"Missing row"}[lang]}: ${gaps.join(", ")}`;box.prepend(p);}
   if(typeof drawShoot==="function")drawShoot();
 }
 $("addWeapon").onclick=()=>{weapons.push({short:true});drawWeapons();if(typeof markDirty==="function")markDirty();};
