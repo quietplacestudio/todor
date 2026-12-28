@@ -87,6 +87,7 @@ function attach(api){
     const uid=auth.currentUser.uid,ref=fs.doc(db,"users",uid,"meta","keys"),remote=(await fs.getDoc(ref)).data();
     if(remote&&remote.wr.salt!==api.keys().wr.salt)return say("key");
     if(!remote)await fs.setDoc(ref,api.keys());
+    if(!remote||mem.get("range-sync-uid")!==uid){for(const id in state){state[id].p=1;delete state[id].sent}mem.set("range-sync-uid",uid);mem.set("range-sync",JSON.stringify(state));api.persist()}
     conn={fs,db,uid};
     conn.stop=fs.onSnapshot(fs.collection(db,"users",uid,"records"),snap=>{
       busy=busy.then(async()=>{
