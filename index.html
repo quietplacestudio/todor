@@ -205,7 +205,7 @@ nav{position:sticky;top:0;z-index:20;background:#f4f6f8;padding:.4rem 0}
 <section id="kunden">
 <label class="f" for="search" data-t="search"></label><input id="search" autocomplete="off"><div id="hits"></div>
 <button id="reset" data-t="reset"></button>
-<details><summary data-t="scan"></summary><h2 data-t="permG"></h2><div class="bar photo-row"><label class="file"><span data-t="permitS"></span><input type="file" accept="image/*" capture=environment id="permit" hidden></label><label class="file"><span data-t="annexS"></span><input type="file" accept="image/*" capture=environment id="annex" hidden></label></div><div class="bar photo-row"><label class="file"><span data-t="permitF"></span><input type="file" accept="image/*" id="permitF" hidden></label><label class="file"><span data-t="annexF"></span><input type="file" accept="image/*" id="annexF" hidden></label></div><h2 data-t="idG"></h2><div class="bar photo-row"><label class="file"><span data-t="front"></span><input type="file" accept="image/*" capture=environment id="front" hidden></label><label class="file"><span data-t="back"></span><input type="file" accept="image/*" capture=environment id="back" hidden></label></div><div class="bar photo-row"><label class="file"><span data-t="fileF"></span><input type="file" accept="image/*" id="fileF" hidden></label><label class="file"><span data-t="fileB"></span><input type="file" accept="image/*" id="fileB" hidden></label></div><p id="status" role="status"></p><p id="quality"></p><canvas id="shot" hidden></canvas><details><summary data-t="raw"></summary><pre id="raw"></pre></details><details><summary data-t="diag"></summary><pre id="anon"></pre></details></details>
+<details><summary data-t="scan"></summary><h2 data-t="permG"></h2><div class="bar photo-row"><label class="file"><span data-t="permitS"></span><input type="file" accept="image/*" capture=environment id="permitCam" hidden></label><label class="file"><span data-t="annexS"></span><input type="file" accept="image/*" capture=environment id="annex" hidden></label></div><h2 data-t="idG"></h2><div class="bar photo-row"><label class="file"><span data-t="front"></span><input type="file" accept="image/*" capture=environment id="front" hidden></label><label class="file"><span data-t="back"></span><input type="file" accept="image/*" capture=environment id="back" hidden></label></div><p id="status" role="status"></p><p id="quality"></p><canvas id="shot" hidden></canvas><details><summary data-t="raw"></summary><pre id="raw"></pre></details><details><summary data-t="diag"></summary><pre id="anon"></pre></details></details>
 <details id="cust"><summary id="custName"></summary><div id="fields"></div><p id="egnMsg"></p></details>
 <details><summary data-t="weapons"></summary><div id="weapons"></div><button id="addWeapon" data-t="add"></button></details>
 <button id="save" data-t="save"></button><p id="note" class="good" role="status"></p>
@@ -439,7 +439,7 @@ async function prepare(file,blue){
 }
 let fullAddress=0;
 async function read(side,source,camera){
-  const inputs=["front","back","permit","annex"].map($);inputs.forEach(i=>i.disabled=true);
+  const inputs=["front","back","permitCam","annex"].map($);inputs.forEach(i=>i.disabled=true);
   state="reading";render();
   try{
     worker=worker||await Tesseract.createWorker(["bul","eng"]);
@@ -542,7 +542,7 @@ async function read(side,source,camera){
 let stream,side,noCam=!navigator.mediaDevices?.getUserMedia;
 function closeCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;$("cam").hidden=true}
 for(const id of ["front","back","permit","annex"]){
-  const input=$(id);
+  const input=$(id==="permit"?"permitCam":id);
   input.onchange=()=>{const f=input.files[0];input.value="";if(f)read(id,f)};
   input.parentElement.onclick=async e=>{
     if(noCam||e.target===input)return;

@@ -69,8 +69,6 @@ $("search").oninput=()=>{
   }
 };
 $("reset").addEventListener("click",()=>{skipSaved=false;showNote("");$("search").value="";$("hits").textContent="";markClean();});
-for(const [id,s] of [["fileF","front"],["fileB","back"],["permitF","permit"],["annexF","annex"]])
-  $(id).onchange=e=>{const f=e.target.files[0];e.target.value="";if(f&&!$("front").disabled)read(s,f)};
 Object.assign(T.bg,{reset:"Нов клиент"});Object.assign(T.de,{reset:"Neuer Kunde"});Object.assign(T.en,{reset:"New customer"});
 
 FIELDS.forEach(k=>{
