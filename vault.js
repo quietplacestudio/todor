@@ -4,6 +4,10 @@
 const TX={bg:{title:"Заключено",pw:"Парола (поне 10 знака)",pw2:"Повторете паролата",create:"Създай защита",open:"Отключи",rec:"Забравена парола? Ключ за възстановяване",recT:"Запишете или отпечатайте този ключ и го пазете отделно. Без паролата и ключа данните са загубени.",noted:"Записах ключа",go:"Продължи",bad:"Грешна парола или ключ",short:"Паролата е къса или не съвпада",newpw:"Задайте нова парола",backup:"Свали резервно копие",restore:"Възстанови от копие",ask:"Това заменя всички данни на това устройство. Продължаване?",lock:"Заключи",busy:"Приложението вече е отворено в друг прозорец",fail:"ГРЕШКА: данните НЕ са записани",words:"Разпознати думи (докоснете, за да попълните)"},
 de:{title:"Gesperrt",pw:"Passwort (mindestens 10 Zeichen)",pw2:"Passwort wiederholen",create:"Schutz einrichten",open:"Entsperren",rec:"Passwort vergessen? Wiederherstellungsschlüssel",recT:"Diesen Schlüssel notieren oder ausdrucken und getrennt aufbewahren. Ohne Passwort und Schlüssel sind die Daten verloren.",noted:"Ich habe den Schlüssel notiert",go:"Weiter",bad:"Passwort oder Schlüssel falsch",short:"Passwort zu kurz oder nicht gleich",newpw:"Neues Passwort festlegen",backup:"Sicherung herunterladen",restore:"Aus Sicherung wiederherstellen",ask:"Das ersetzt alle Daten auf diesem Gerät. Fortfahren?",lock:"Sperren",busy:"Die App ist schon in einem anderen Fenster offen",fail:"FEHLER: Daten wurden NICHT gespeichert",words:"Erkannte Wörter (antippen zum Übernehmen)"},
 en:{title:"Locked",pw:"Password (at least 10 characters)",pw2:"Repeat password",create:"Set up protection",open:"Unlock",rec:"Forgot password? Recovery key",recT:"Write down or print this key and keep it separately. Without password and key the data is lost.",noted:"I have written down the key",go:"Continue",bad:"Wrong password or key",short:"Password too short or not identical",newpw:"Set a new password",backup:"Download backup",restore:"Restore from backup",ask:"This replaces all data on this device. Continue?",lock:"Lock",busy:"The app is already open in another window",fail:"ERROR: data was NOT saved",words:"Recognised words (tap to use)"}};
+const APP={bg:"Оръжеен дневник",de:"Waffenbuch",en:"Gun Register"};
+const setTitle=()=>document.title=APP[lang];
+new MutationObserver(setTitle).observe(document.documentElement,{attributeFilter:["lang"]});
+setTitle();
 const t=k=>TX[lang][k],enc=new TextEncoder(),dec=new TextDecoder();
 const b64=a=>{const u=new Uint8Array(a);let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -33,7 +37,7 @@ const el=(tag,props={})=>Object.assign(document.createElement(tag),props);
 const field=(label)=>{const l=el("label",{textContent:label}),i=el("input",{type:"password",autocomplete:"off"});l.append(i);return [l,i]};
 const show=(...items)=>{
   const langs=el("div");for(const l of ["bg","de","en"])langs.append(el("button",{textContent:l.toUpperCase(),onclick:()=>{lang=l;try{localStorage.setItem("lang",l)}catch{};render();start()}}));
-  langs.style.cssText="display:flex;gap:.4rem";box.replaceChildren(langs,el("h2",{textContent:t("title")}),...items);
+  langs.style.cssText="display:flex;gap:.4rem";setTitle();box.replaceChildren(langs,el("h1",{textContent:APP[lang]}),el("h2",{textContent:t("title")}),...items);
 };
 const button=(text,fn)=>{const b=el("button",{textContent:text});b.onclick=async()=>{b.disabled=true;try{await fn()}finally{b.disabled=false}};return b};
 function newPassword(title,raw,done){
