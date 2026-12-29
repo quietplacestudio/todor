@@ -220,6 +220,14 @@ function missing(e){
   const r=policeRow(e),need=[0,1,2,3,5,6,13,14,15,16,...(foreign(e)?[7,8,9,10,11,12]:[4])];
   return need.some(i=>r[i]===null||r[i]==="");
 }
+// Namen der fehlenden Spalten fuer die Meldung
+function missingNames(e){
+  const N={bg:"ЕИК|дата|населено място|име|презиме|фамилия|ЕГН|дата на раждане|№ на документ|дата на издаване|валидност|издател|гражданство|вид|сериен №|калибър|патрони",
+    de:"Firmennummer|Datum|Ort|Vorname|Vatersname|Familienname|EGN|Geburtsdatum|Ausweisnummer|Ausstellungsdatum|Gültigkeit|Aussteller|Staatsbürgerschaft|Waffenart|Seriennummer|Kaliber|Patronen",
+    en:"company no.|date|town|first name|father's name|surname|EGN|date of birth|document no.|issue date|expiry|issuer|nationality|weapon type|serial no.|calibre|rounds"}[lang].split("|");
+  const r=policeRow(e),need=[0,1,2,3,5,6,13,14,15,16,...(foreign(e)?[7,8,9,10,11,12]:[4])];
+  return need.filter(i=>r[i]===null||r[i]==="").map(i=>N[i]).join(", ");
+}
 async function policeBook(template){
   const wb=new ExcelJS.Workbook();await wb.xlsx.load(template);
   const ws=wb.getWorksheet("Лист1"),first=5,cols=17;
@@ -232,6 +240,9 @@ async function policeBook(template){
       if(i===0||i===6||i===14)c.numFmt="@";
     });
   });
+  // die Vorlage hat ein leeres erstes Blatt mit gleichem Kopf: ausblenden und das Datenblatt oeffnen
+  const blank=wb.getWorksheet("Sheet1"),data=wb.getWorksheet("Лист1");
+  if(blank&&data&&blank!==data){blank.state="hidden";wb.views=[{x:0,y:0,width:28800,height:12000,visibility:"visible",firstSheet:wb.worksheets.indexOf(data),activeTab:wb.worksheets.indexOf(data)}];}
   return wb.xlsx.writeBuffer();
 }
 function download(name,data,type){
@@ -249,8 +260,8 @@ if($("police"))$("police").onclick=async()=>{
     const res=await fetch("vorlage.xlsx");if(!res.ok)throw new Error("vorlage.xlsx "+res.status);
     const [y,m]=$("month").value.split("-");
     download(`Стрелбище_${m}.${y.slice(2)}.xlsx`,await policeBook(await res.arrayBuffer()),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    const bad=policeEntries().filter(missing).map(e=>e.nr);
-    $("listMsg").textContent=bad.length?`${T[lang].gaps} ${bad.join(", ")}`:"";
+    const bad=policeEntries().filter(missing).map(e=>`${e.nr}: ${missingNames(e)}`);
+    $("listMsg").textContent=bad.length?`${T[lang].gaps} ${bad.join("; ")}`:"";
   }catch(err){console.error(err);$("listMsg").textContent=T[lang].fail;}
 };
 if($("rangeBook"))$("rangeBook").onclick=()=>csv("strelbishte",rangeRows());
@@ -368,8 +379,8 @@ if($("policeXls"))$("policeXls").onclick=async()=>{
     const res=await fetch("vorlage.xlsx");if(!res.ok)throw new Error("vorlage.xlsx "+res.status);
     const [y,m]=$("month").value.split("-");
     download(`Стрелбище_${m}.${y.slice(2)}.xlsx`,await policeBook(await res.arrayBuffer()),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    const bad=policeEntries().filter(missing).map(e=>e.nr);
-    $("listMsg").textContent=bad.length?`${T[lang].gaps} ${bad.join(", ")}`:"";
+    const bad=policeEntries().filter(missing).map(e=>`${e.nr}: ${missingNames(e)}`);
+    $("listMsg").textContent=bad.length?`${T[lang].gaps} ${bad.join("; ")}`:"";
   }catch(err){console.error(err);$("listMsg").textContent=T[lang].fail;}
 };
 
@@ -377,7 +388,7 @@ if($("policePdf"))$("policePdf").onclick=()=>{
   try{
     const entries=policeEntries();
     const bad=entries.filter(missing).map(e=>e.nr);
-    $("listMsg").textContent=bad.length?`${T[lang].gaps} ${bad.join(", ")}`:"";
+    $("listMsg").textContent=bad.length?`${T[lang].gaps} ${bad.join("; ")}`:"";
     const headers=["ЕИК","Дата","Град","Име","Презиме","Фамилия","ЕГН","Роден","Документ","Издаден","Валиден","Издател","Гражд.","Вид оръжие","Фабр. №","Калибър","Патрони"];
     const rowsHtml=entries.map(e=>{
       const r=policeRow(e);

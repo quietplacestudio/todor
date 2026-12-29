@@ -78,4 +78,4 @@ new MutationObserver(drawLog).observe(document.documentElement,{attributeFilter:
 drawLog();
 
 // sichtbare Versionsnummer zum Nachpruefen
-document.querySelector("#settingsExpander .settings-content")?.insertAdjacentHTML("beforeend",'<p id="appVersion">Version 23</p>');
+document.querySelector("#settingsExpander .settings-content")?.insertAdjacentHTML("beforeend",'<p id="appVersion">Version 24</p>');
