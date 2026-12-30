@@ -2,9 +2,9 @@
 (()=>{
 const V="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
 const ARR=["range-shots","range-moves","range-own","range-customers","range-checks"],ONE=["range-cals","range-eik","range-kind2","range-cfg"];
-const TX={bg:{btn:"Синхронизация",mail:"Имейл",pw:"Парола за профила (различна от паролата на приложението)",on:"Свържи",off:"Прекъсни",ok:"Синхронизирано",wait:"Изпращане…",err:"Грешка при синхронизация",key:"Това устройство има друг ключ. Изчистете данните му и изберете „Свържи ново устройство“.",join:"Свържи ново устройство",vpw:"Парола на приложението или ключ за възстановяване"},
-de:{btn:"Abgleich",mail:"E-Mail",pw:"Konto-Passwort (nicht das App-Passwort)",on:"Verbinden",off:"Trennen",ok:"Abgeglichen",wait:"Wird gesendet…",err:"Fehler beim Abgleich",key:"Dieses Gerät hat einen anderen Schlüssel. Websitedaten löschen und „Neues Gerät verbinden“ wählen.",join:"Neues Gerät verbinden",vpw:"App-Passwort oder Wiederherstellungsschlüssel"},
-en:{btn:"Sync",mail:"E-mail",pw:"Account password (not the app password)",on:"Connect",off:"Disconnect",ok:"Synced",wait:"Sending…",err:"Sync error",key:"This device has a different key. Clear its site data and choose “Connect new device”.",join:"Connect new device",vpw:"App password or recovery key"}};
+const TX={bg:{nokey:"Към този профил още няма свързано устройство. Първо свържете телефона от „Синхронизация“.",btn:"Синхронизация",mail:"Имейл",pw:"Парола за профила (различна от паролата на приложението)",on:"Свържи",off:"Прекъсни",ok:"Синхронизирано",wait:"Изпращане…",err:"Грешка при синхронизация",key:"Това устройство има друг ключ. Изчистете данните му и изберете „Свържи ново устройство“.",join:"Свържи ново устройство",vpw:"Парола на приложението или ключ за възстановяване"},
+de:{nokey:"Mit diesem Konto ist noch kein Gerät verbunden. Zuerst das Handy unter „Abgleich“ verbinden.",btn:"Abgleich",mail:"E-Mail",pw:"Konto-Passwort (nicht das App-Passwort)",on:"Verbinden",off:"Trennen",ok:"Abgeglichen",wait:"Wird gesendet…",err:"Fehler beim Abgleich",key:"Dieses Gerät hat einen anderen Schlüssel. Websitedaten löschen und „Neues Gerät verbinden“ wählen.",join:"Neues Gerät verbinden",vpw:"App-Passwort oder Wiederherstellungsschlüssel"},
+en:{nokey:"No device is connected to this account yet. First connect the phone under “Sync”.",btn:"Sync",mail:"E-mail",pw:"Account password (not the app password)",on:"Connect",off:"Disconnect",ok:"Synced",wait:"Sending…",err:"Sync error",key:"This device has a different key. Clear its site data and choose “Connect new device”.",join:"Connect new device",vpw:"App password or recovery key"}};
 const t=k=>TX[lang][k],el=(tag,p={})=>Object.assign(document.createElement(tag),p);
 let fbP;
 const firebase=()=>fbP||=(async()=>{
@@ -28,6 +28,7 @@ function joinForm(api){
       const {au,fs,db,auth}=await firebase();
       const {user}=await au.signInWithEmailAndPassword(auth,m[1].value,p[1].value);
       const keys=(await fs.getDoc(fs.doc(db,"users",user.uid,"meta","keys"))).data();
+      if(!keys){msg.textContent=t("nokey");go.disabled=false;return}
       await api.adopt(keys,v[1].value);location.reload();
     }catch(e){console.error(e);msg.textContent=t("err")+" ["+(e.code||e.message)+"]"}
     go.disabled=false;
@@ -41,8 +42,8 @@ const idOf=(k,x)=>k+"|"+(k==="range-customers"?x.egn||x.doc:hash(JSON.stringify(
 function attach(api){
   const {mem}=api,arr=k=>JSON.parse(mem.get(k)||"[]");
   let state=JSON.parse(mem.get("range-sync")||"{}"),conn=null,ready=false,busy=Promise.resolve(),status="",statusEl=el("p");
-  let code="";
-  const say=(k,e)=>{status=k;if(e)code=e.code||e.message||String(e);statusEl.textContent=k?t(k)+(k==="err"?" ["+code+"]":""):""};
+  let code="",account="";
+  const say=(k,e)=>{status=k;if(e)code=e.code||e.message||String(e);statusEl.textContent=k?t(k)+(k==="err"?" ["+code+"]":"")+(account?" · "+account:""):""};
   const items=()=>{const o=new Map();for(const k of ARR)for(const x of arr(k))o.set(idOf(k,x),{k,v:x});for(const k of ONE)if(mem.has(k))o.set(k+"|",{k,v:mem.get(k)});return o};
   // lokale Aenderungen mit Zeit vermerken
   function stamp(){
@@ -84,6 +85,7 @@ function attach(api){
   }
   async function connect(){
     const {au,fs,db,auth}=await firebase();if(!auth.currentUser||conn)return;
+    account=auth.currentUser.email||"";
     const uid=auth.currentUser.uid,ref=fs.doc(db,"users",uid,"meta","keys"),remote=(await fs.getDoc(ref)).data();
     if(remote&&remote.wr.salt!==api.keys().wr.salt)return say("key");
     if(!remote)await fs.setDoc(ref,api.keys());

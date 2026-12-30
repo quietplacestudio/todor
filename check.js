@@ -42,7 +42,7 @@ function certificate(e){
 ${table(["N","Вид оръжие","Марка, модел","Фабричен номер","Калибър","Годно/негодно"],e.guns.map((g,i)=>[i+1,g.kind,h(g.make),h(g.serial),h(g.caliber),g.state]))}
 <p>Удостоверението се издава на основание чл. 87 ал.2 от ЗОБВВПИ за да послужи пред органите на МВР.</p>
 <p>Дата ${e.date}<span style="float:right">Оръжеен майстор: ${img(e.checkSig)} ....................</span></p>`;
-  html2pdf().set({margin:12,filename:`udostoverenie-${e.n}.pdf`,html2canvas:{scale:2},jsPDF:{unit:"mm",format:"a4"}}).from(el).save();
+  printDoc(el.innerHTML,`udostoverenie-${e.n}.pdf`,false);
 }
 $("chk").onclick=()=>{
   const guns=[...$("chkList").querySelectorAll("select")].filter(s=>s.value).map(s=>{const w=weapons[s.dataset.i];return {kind:w.short?"късоцевно":"дългоцевно",make:w.make||"",serial:w.serial||"",caliber:w.caliber||"",state:s.value}});

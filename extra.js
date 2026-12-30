@@ -78,4 +78,21 @@ new MutationObserver(drawLog).observe(document.documentElement,{attributeFilter:
 drawLog();
 
 // sichtbare Versionsnummer zum Nachpruefen
-document.querySelector("#settingsExpander .settings-content")?.insertAdjacentHTML("beforeend",'<p id="appVersion">Version 27</p>');
+document.querySelector("#settingsExpander .settings-content")?.insertAdjacentHTML("beforeend",'<p id="appVersion">Version 28</p>');
+// PDF ueber den Druckdialog des Browsers: echter Text, auch kyrillisch ("Als PDF speichern")
+document.head.insertAdjacentHTML("beforeend",`<style id="printStyle">#printArea{display:none}
+@media print{html,body{background:#fff!important;color:#000!important;max-width:none!important;margin:0!important;padding:0!important}
+body>*{display:none!important}body>#printArea{display:block!important;font:10pt/1.35 system-ui,sans-serif}
+#printArea table{width:100%;border-collapse:collapse;font-size:9pt}#printArea th,#printArea td{border:1px solid #000;padding:3px 4px;text-align:left;vertical-align:middle}
+#printArea thead{display:table-header-group}#printArea tr{break-inside:avoid}#printArea img{max-height:28px;max-width:80px}}</style><style id="pageStyle"></style>`);
+async function printDoc(html,fileName,landscape){
+  let area=$("printArea");
+  if(!area){area=document.createElement("div");area.id="printArea";document.body.append(area)}
+  area.innerHTML=html;
+  $("pageStyle").textContent=`@page{size:A4 ${landscape?"landscape":"portrait"};margin:9mm}`;
+  await Promise.all([...area.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})));
+  const before=document.title;document.title=fileName.replace(/\.pdf$/,"");
+  addEventListener("afterprint",()=>document.title=before,{once:true});
+  window.print();
+}
+window.pdfExport=(title,table,fileName,landscape=true)=>printDoc(`<h2 style="margin:0 0 4px">${title}</h2><p style="margin:0 0 8px">${T[lang].month||""}: ${$("month").value}</p>${table}`,fileName,landscape);
